@@ -888,6 +888,17 @@ namespace WebQLBH.Data
             };
             return Database.ExecuteSqlRaw("EXEC DonBH_Sua @MaDBH, @NgayDat, @NgayGiao, @DCGH, @MaXP, @MaNV, @MaKH", p);
         }
+        public int DonBH_CapNhatTrangThai(string MaDBH, string TrangThai)
+        {
+            var p = new[]
+            {
+                new SqlParameter("@MaDBH", SqlDbType.Char, 9) { Value = MaDBH },
+                new SqlParameter("@TrangThai", SqlDbType.NVarChar, 20) { Value = TrangThai }
+            };
+            return Database.ExecuteSqlRaw(
+                "UPDATE DonBH SET TrangThai = @TrangThai WHERE MaDBH = @MaDBH", p);
+        }
+
         public int DonBH_Xoa(string MaDBH)
         {
             var p = new[]

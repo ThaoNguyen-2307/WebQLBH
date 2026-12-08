@@ -99,6 +99,25 @@ public class DonBHsController : Controller
         }
     }
 
+    // POST: DONBHS/CapNhatTrangThai
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult CapNhatTrangThai(string MaDBH)
+    {
+        var donbh = _context.DonBH_CT(MaDBH);
+        if (donbh == null) return NotFound();
+
+        if (donbh.TrangThai == "Đã xử lý")
+        {
+            TempData["Loi"] = "Đơn hàng này đã được xử lý trước đó.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _context.DonBH_CapNhatTrangThai(MaDBH, "Đã xử lý");
+        TempData["Thanh"] = "Đã cập nhật trạng thái đơn hàng thành công.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // GET: DONBHS/Delete
     [SessionAuthorize(QuanTri = true)]
     public IActionResult Delete(string MaDBH)

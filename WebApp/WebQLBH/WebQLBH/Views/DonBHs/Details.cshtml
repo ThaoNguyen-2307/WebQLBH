@@ -14,6 +14,7 @@
         <dt>Mã đơn</dt><dd>@(Model.MaDBH ?? "—")</dd>
         <dt>Ngày đặt</dt><dd>@(Model.NgayDat == null ? "—" : string.Format("{0:dd/MM/yyyy HH:mm}", Model.NgayDat))</dd>
         <dt>Ngày giao</dt><dd>@(Model.NgayGiao == null ? "—" : string.Format("{0:dd/MM/yyyy HH:mm}", Model.NgayGiao))</dd>
+        <dt>Trạng thái</dt><dd>@(string.IsNullOrWhiteSpace(Model.TrangThai) ? "Đang xử lý" : Model.TrangThai)</dd>
         <dt>Địa chỉ giao hàng</dt><dd>@(Model.DCGH ?? "—")</dd>
         <dt>Xã/Phường</dt><dd>@(Model.XaPhuong?.TenXP ?? "—")</dd>
         <dt>Nhân viên lập</dt><dd>@(Model.NhanVien?.HoTen ?? "—")</dd>

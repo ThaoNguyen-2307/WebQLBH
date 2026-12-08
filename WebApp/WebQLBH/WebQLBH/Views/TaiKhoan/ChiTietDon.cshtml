@@ -14,6 +14,7 @@
             <div><span>Mã đơn</span><b>@d.MaDBH.Trim()</b></div>
             <div><span>Đặt lúc</span><b>@d.NgayDat.ToString("HH:mm dd/MM/yyyy")</b></div>
             <div><span>Ngày giao</span><b>@(d.NgayGiao.HasValue ? d.NgayGiao.Value.ToString("dd/MM/yyyy") : "Chưa có lịch giao")</b></div>
+            <div><span>Trạng thái đơn hàng</span><b>@(string.IsNullOrWhiteSpace(d.TrangThai) ? "Đang xử lý" : d.TrangThai)</b></div>
             <div class="rong"><span>Giao đến</span><b>@diaChi</b></div>
         </div>
         <div class="od-lines">

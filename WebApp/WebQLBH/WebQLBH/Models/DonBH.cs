@@ -16,6 +16,9 @@ namespace WebQLBH.Models
         [Display(Name = "Ngày giao")]
         [DataType(DataType.DateTime)]
         public DateTime? NgayGiao { get; set; }
+        [Display(Name = "Trạng thái đơn hàng")]
+        [StringLength(20)]
+        public string TrangThai { get; set; } = "Đang xử lý";
         [Display(Name = "Địa chỉ giao hàng")]
         [StringLength(50)]
         public string DCGH { get; set; } = null!;

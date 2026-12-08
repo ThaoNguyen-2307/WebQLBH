@@ -36,6 +36,7 @@ else
                 <th>Mã đơn</th>
                 <th>Ngày đặt</th>
                 <th>Ngày giao</th>
+                <th>Trạng thái</th>
                 <th>Địa chỉ giao hàng</th>
                 <th>Xã/Phường</th>
                 <th>Nhân viên lập</th>
@@ -50,12 +51,20 @@ else
                 <td>@(item.MaDBH)</td>
                 <td>@(string.Format("{0:dd/MM/yyyy HH:mm}", item.NgayDat))</td>
                 <td>@(string.Format("{0:dd/MM/yyyy HH:mm}", item.NgayGiao))</td>
+                <td>@(string.IsNullOrWhiteSpace(item.TrangThai) ? "Đang xử lý" : item.TrangThai)</td>
                 <td>@(item.DCGH)</td>
                 <td>@(item.XaPhuong?.TenXP)</td>
                 <td>@(item.NhanVien?.HoTen)</td>
                 <td>@(item.KhachHang?.HoTen)</td>
                 <td class="hd">
                     <a class="hd-a" href="@Url.Action("Details", new { MaDBH = item.MaDBH })">Chi tiết</a>
+                    @if (item.TrangThai != "Đã xử lý")
+                    {
+                        <form asp-action="CapNhatTrangThai" method="post" style="display:inline">
+                            <input type="hidden" name="MaDBH" value="@item.MaDBH" />
+                            <button type="submit" class="hd-a" onclick="return confirm('Xác nhận chuyển đơn hàng này sang Đã xử lý?')">Đánh dấu đã xử lý</button>
+                        </form>
+                    }
                     @if (coSua)
                     {
                         <a class="hd-a" href="@Url.Action("Edit", new { MaDBH = item.MaDBH })">Sửa</a>
