@@ -1,0 +1,24 @@
+﻿@model WebQLBH.Models.PhongBan
+@{
+    ViewData["Title"] = "Xóa phòng ban";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Xóa phòng ban</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <div class="ad-xoa-hoi">Bạn có chắc muốn xóa phòng ban này? Việc xóa không thể hoàn tác.</div>
+    <dl class="ad-ct">
+        <dt>Mã</dt><dd>@(Model.MaPB)</dd>
+        <dt>Tên phòng ban</dt><dd>@(Model.TenPB ?? "—")</dd>
+    </dl>
+    <form method="post" action="@Url.Action("Delete")" class="ad-chan">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaPB" value="@Model.MaPB" />
+        <button type="submit" class="btn btn-nguy">Xóa</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </form>
+</div>

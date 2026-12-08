@@ -1,0 +1,128 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using WebQLBH.Data;
+using WebQLBH.Models;
+
+namespace WebQLBH.Controllers;
+
+[SessionAuthorize]
+public class DonBHsController : Controller
+{
+    private readonly AppDbContext _context;
+
+    public DonBHsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // Nhân viên (không phải quản trị) luôn là người đang đăng nhập: không cho sửa/giả mạo người lập đơn
+    private void ApDungNhanVienLap(DonBH d, bool laDonMoi)
+    {
+        if (PhienLamViec.LaQuanTri(HttpContext)) return;
+        if (laDonMoi) { d.MaNV = PhienLamViec.MaNV(HttpContext); return; }
+        var goc = _context.DonBH_CT(d.MaDBH);
+        if (goc != null) d.MaNV = goc.MaNV;
+    }
+
+    private void NapDanhSachChon()
+    {
+        ViewBag.XaPhuongs = WebQLBH.Services.DanhSachChon.XaPhuong(_context);
+        ViewBag.NhanViens = new SelectList(_context.NhanVien_DS(), "MaNV", "HoTen");
+        ViewBag.KhachHangs = new SelectList(_context.KhachHang_DS(), "MaKH", "HoTen");
+    }
+
+    // GET: DONBHS
+    public IActionResult Index()
+    {
+        return View(_context.DonBH_DS());
+    }
+
+    // GET: DONBHS/Details
+    public IActionResult Details(string MaDBH)
+    {
+        var donbh = _context.DonBH_CT(MaDBH);
+        if (donbh == null) return NotFound();
+        return View(donbh);
+    }
+
+    // GET: DONBHS/Create
+    public IActionResult Create()
+    {
+        NapDanhSachChon();
+        return View(new DonBH { NgayDat = DateTime.Now });  // mac dinh ngay dat la hom nay
+    }
+
+    // POST: DONBHS/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create([Bind("NgayDat,NgayGiao,DCGH,MaXP,MaNV,MaKH")] DonBH donbh)
+    {
+        try
+        {
+            ApDungNhanVienLap(donbh, true);
+            _context.DonBH_Them(donbh);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", "Không thêm được: " + (ex.InnerException?.Message ?? ex.Message));
+            NapDanhSachChon();
+            return View(donbh);
+        }
+    }
+
+    // GET: DONBHS/Edit
+    public IActionResult Edit(string MaDBH)
+    {
+        var donbh = _context.DonBH_CT(MaDBH);
+        if (donbh == null) return NotFound();
+        NapDanhSachChon();
+        return View(donbh);
+    }
+
+    // POST: DONBHS/Edit
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit([Bind("MaDBH,NgayDat,NgayGiao,DCGH,MaXP,MaNV,MaKH")] DonBH donbh)
+    {
+        try
+        {
+            ApDungNhanVienLap(donbh, false);
+            _context.DonBH_Sua(donbh);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", "Không sửa được: " + (ex.InnerException?.Message ?? ex.Message));
+            NapDanhSachChon();
+            return View(donbh);
+        }
+    }
+
+    // GET: DONBHS/Delete
+    [SessionAuthorize(QuanTri = true)]
+    public IActionResult Delete(string MaDBH)
+    {
+        var donbh = _context.DonBH_CT(MaDBH);
+        if (donbh == null) return NotFound();
+        return View(donbh);
+    }
+
+    // POST: DONBHS/Delete
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    [SessionAuthorize(QuanTri = true)]
+    public IActionResult DeleteConfirmed(string MaDBH)
+    {
+        try
+        {
+            _context.DonBH_Xoa(MaDBH);
+        }
+        catch (Exception ex)
+        {
+            // Thuong gap khi don hang da co chi tiet (bang CTBH tham chieu den)
+            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+        }
+        return RedirectToAction(nameof(Index));
+    }
+}

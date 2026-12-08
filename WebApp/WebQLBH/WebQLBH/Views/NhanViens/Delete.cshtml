@@ -1,0 +1,28 @@
+﻿@model WebQLBH.Models.NhanVien
+@{
+    ViewData["Title"] = "Xóa nhân viên";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Xóa nhân viên</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <div class="ad-xoa-hoi">Bạn có chắc muốn xóa nhân viên này? Việc xóa không thể hoàn tác.</div>
+    <dl class="ad-ct">
+        <dt>Mã</dt><dd>@(Model.MaNV)</dd>
+        <dt>Họ tên</dt><dd>@(Model.HoTen ?? "—")</dd>
+        <dt>Điện thoại</dt><dd>@(Model.DienThoai ?? "—")</dd>
+        <dt>Email</dt><dd>@(Model.Email ?? "—")</dd>
+        <dt>Tên đăng nhập</dt><dd>@(Model.TenDN ?? "—")</dd>
+        <dt>Phòng ban</dt><dd>@(Model.PhongBan?.TenPB ?? "—")</dd>
+    </dl>
+    <form method="post" action="@Url.Action("Delete")" class="ad-chan">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaNV" value="@Model.MaNV" />
+        <button type="submit" class="btn btn-nguy">Xóa</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </form>
+</div>

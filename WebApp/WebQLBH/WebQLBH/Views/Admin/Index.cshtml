@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Tổng quan";
+    var quanTri = Context.Items["QuanTri"] is true;
+    var hoTen = Context.Items["HoTen"] as string ?? "";
+    var gan = ViewBag.DonGanDay as List<WebQLBH.Models.DonBH> ?? new List<WebQLBH.Models.DonBH>();
+}
+<div class="ad-dau">
+    <h1>Xin chào, @hoTen</h1>
+    <p class="sub">@(quanTri ? "Bạn đang đăng nhập với quyền quản trị: được thêm, sửa, xóa mọi bảng dữ liệu." : "Bạn được thêm và sửa đơn hàng, sản phẩm, nhà cung cấp. Việc xóa dữ liệu do quản trị viên thực hiện.")</p>
+</div>
+
+<div class="ad-so">
+    <div class="o"><b>@ViewBag.SoSP</b><span>Sản phẩm</span></div>
+    <div class="o"><b>@ViewBag.SoDonBH</b><span>Đơn bán hàng</span></div>
+    <div class="o"><b>@ViewBag.SoDonMH</b><span>Đơn mua hàng</span></div>
+    <div class="o"><b>@ViewBag.SoKH</b><span>Khách hàng</span></div>
+    @if (quanTri)
+    {
+        <div class="o"><b>@ViewBag.SoNV</b><span>Nhân viên</span></div>
+    }
+</div>
+
+<h2 class="ad-h2">Đơn bán hàng gần đây</h2>
+<div class="ad-the ad-cuon">
+    @if (gan.Count == 0)
+    {
+        <div class="ad-trong">Chưa có đơn bán hàng nào.</div>
+    }
+    else
+    {
+        <table class="ad-bang">
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách hàng</th><th>Địa chỉ giao hàng</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var d in gan)
+            {
+                <tr>
+                    <td>@d.MaDBH</td>
+                    <td>@string.Format("{0:dd/MM/yyyy HH:mm}", d.NgayDat)</td>
+                    <td>@d.KhachHang?.HoTen</td>
+                    <td>@d.DCGH</td>
+                    <td class="hd"><a class="hd-a" href="@Url.Action("Details", "DonBHs", new { MaDBH = d.MaDBH })">Chi tiết</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+<h2 class="ad-h2">Đi nhanh tới</h2>
+<div class="ad-tat">
+    <a href="@Url.Action("Create", "DonBHs")">Lập đơn bán hàng<small>Thêm đơn cho khách</small></a>
+    <a href="@Url.Action("Create", "SPs")">Thêm sản phẩm<small>Đưa hàng mới lên cửa hàng</small></a>
+    <a href="@Url.Action("Create", "DonMHs")">Lập đơn mua hàng<small>Nhập hàng từ nhà cung cấp</small></a>
+    @if (quanTri)
+    {
+        <a href="@Url.Action("Index", "NhanViens")">Quản lý nhân viên<small>Thêm, sửa, đặt lại mật khẩu</small></a>
+        <a href="@Url.Action("Index", "KhachHangs")">Quản lý khách hàng<small>Thêm, sửa, xóa</small></a>
+        <a href="@Url.Action("Index", "PhanQuyens")">Phân quyền<small>Ai là quản trị viên</small></a>
+    }
+</div>

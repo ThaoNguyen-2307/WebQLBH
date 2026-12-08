@@ -1,0 +1,65 @@
+﻿@model WebQLBH.Models.KhachHang
+@{
+    ViewData["Title"] = "Sửa khách hàng";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Sửa khách hàng</h1>
+</div>
+<form method="post" asp-action="Edit" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" asp-for="MaKH" />
+    <div class="ad-luoi">
+        <div class="ad-o"><label>Mã</label><input class="ad-in" value="@Model.MaKH" disabled /></div>
+        <div class="ad-o">
+            <label asp-for="HoKH">Họ khách hàng <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="HoKH" type="text" class="ad-in" maxlength="30" required />
+            <span asp-validation-for="HoKH" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="TenKH">Tên khách hàng <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenKH" type="text" class="ad-in" maxlength="20" required />
+            <span asp-validation-for="TenKH" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="DienThoai">Điện thoại</label>
+            <input asp-for="DienThoai" type="tel" class="ad-in" maxlength="11" />
+            <span asp-validation-for="DienThoai" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" class="ad-in" maxlength="40" />
+            <span asp-validation-for="Email" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="DiaChi">Địa chỉ <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="DiaChi" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="DiaChi" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaXP">Xã/Phường <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaXP" asp-items="ViewBag.XaPhuongs" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaXP" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="TenDN">Tên đăng nhập <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenDN" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="TenDN" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MatKhau">Mật khẩu</label>
+            <input asp-for="MatKhau" type="password" class="ad-in" autocomplete="new-password" />
+            <span class="goiy">Để trống nếu không đổi mật khẩu.</span>
+            <span asp-validation-for="MatKhau" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

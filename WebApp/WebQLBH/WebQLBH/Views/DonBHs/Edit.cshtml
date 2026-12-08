@@ -1,0 +1,69 @@
+﻿@model WebQLBH.Models.DonBH
+@{
+    ViewData["Title"] = "Sửa đơn bán hàng";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+    var tenNV = (ViewBag.NhanViens as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)?.FirstOrDefault(x => x.Value == Model.MaNV.ToString())?.Text
+              ?? (Context.Items["HoTen"] as string) ?? "";
+}
+<div class="ad-dau">
+    <h1>Sửa đơn bán hàng</h1>
+</div>
+<form method="post" asp-action="Edit" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" asp-for="MaDBH" />
+    <div class="ad-luoi">
+        <div class="ad-o"><label>Mã</label><input class="ad-in" value="@Model.MaDBH" disabled /></div>
+        <div class="ad-o">
+            <label asp-for="NgayDat">Ngày đặt <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="NgayDat" type="datetime-local" class="ad-in" required />
+            <span asp-validation-for="NgayDat" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="NgayGiao">Ngày giao</label>
+            <input asp-for="NgayGiao" type="datetime-local" class="ad-in" />
+            <span asp-validation-for="NgayGiao" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="DCGH">Địa chỉ giao hàng <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="DCGH" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="DCGH" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaXP">Xã/Phường <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaXP" asp-items="ViewBag.XaPhuongs" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaXP" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaNV">Nhân viên lập</label>
+            @if (qt)
+            {
+                <select asp-for="MaNV" asp-items="ViewBag.NhanViens" class="ad-in">
+                    <option value="">-- Chọn nhân viên --</option>
+                </select>
+                <span asp-validation-for="MaNV" class="ad-err"></span>
+            }
+            else
+            {
+                <input type="hidden" asp-for="MaNV" />
+                <input class="ad-in" value="@tenNV" disabled />
+                <span class="goiy">Tự điền là bạn, nhân viên không đổi được.</span>
+            }
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaKH">Khách hàng <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaKH" asp-items="ViewBag.KhachHangs" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaKH" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

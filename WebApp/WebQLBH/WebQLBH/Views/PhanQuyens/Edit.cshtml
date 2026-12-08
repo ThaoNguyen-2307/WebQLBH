@@ -1,0 +1,37 @@
+﻿@model WebQLBH.Models.PhanQuyen
+@{
+    ViewData["Title"] = "Sửa phân quyền";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Sửa phân quyền</h1>
+</div>
+<form method="post" asp-action="Edit" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" name="MaQuyenCu" value="@Model.MaQuyen" />
+    <input type="hidden" name="MaNVCu" value="@Model.MaNV" />
+    <div class="ad-luoi">
+        <div class="ad-o">
+            <label asp-for="MaQuyen">Quyền <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaQuyen" asp-items="ViewBag.Quyens" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaQuyen" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaNV">Nhân viên <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaNV" asp-items="ViewBag.NhanViens" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaNV" class="ad-err"></span>
+        </div>
+    </div>
+    <p class="goiy" style="margin:16px 0 0">Nhân viên có quyền "Quản trị" sẽ đăng nhập được ở trang Quản trị. Luôn phải còn ít nhất một quản trị viên.</p>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

@@ -1,0 +1,27 @@
+﻿@model WebQLBH.Models.PhanQuyen
+@{
+    ViewData["Title"] = "Xóa phân quyền";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Xóa phân quyền</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <div class="ad-xoa-hoi">Bạn có chắc muốn xóa phân quyền này? Việc xóa không thể hoàn tác.</div>
+    <dl class="ad-ct">
+        <dt>Quyền</dt><dd>@(Model.Quyen?.TenQuyen ?? "—")</dd>
+        <dt>Nhân viên</dt><dd>@(Model.NhanVien?.HoTen ?? "—")</dd>
+        <dt>Mã quyền</dt><dd>@(Model.MaQuyen)</dd>
+        <dt>Mã nhân viên</dt><dd>@(Model.MaNV)</dd>
+    </dl>
+    <form method="post" action="@Url.Action("Delete")" class="ad-chan">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaQuyen" value="@Model.MaQuyen" />
+        <input type="hidden" name="MaNV" value="@Model.MaNV" />
+        <button type="submit" class="btn btn-nguy">Xóa</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </form>
+</div>

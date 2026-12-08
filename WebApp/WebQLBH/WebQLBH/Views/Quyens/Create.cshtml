@@ -1,0 +1,31 @@
+﻿@model WebQLBH.Models.Quyen
+@{
+    ViewData["Title"] = "Thêm quyền";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Thêm quyền</h1>
+</div>
+<form method="post" asp-action="Create" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <div class="ad-luoi">
+        <div class="ad-o rong">
+            <label asp-for="TenQuyen">Tên quyền <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenQuyen" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="TenQuyen" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="MoTa">Mô tả</label>
+            <textarea asp-for="MoTa" class="ad-in" rows="3"></textarea>
+            <span asp-validation-for="MoTa" class="ad-err"></span>
+        </div>
+    </div>
+    <p class="goiy" style="margin:16px 0 0">Quyền "Quản trị" được hệ thống dùng để nhận biết quản trị viên nên không đổi tên hay xóa được.</p>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Thêm mới</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

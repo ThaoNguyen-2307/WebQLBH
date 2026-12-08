@@ -1,0 +1,30 @@
+﻿@model WebQLBH.Models.PhanQuyen
+@{
+    ViewData["Title"] = "Chi tiết phân quyền";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Chi tiết phân quyền</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <dl class="ad-ct">
+        <dt>Quyền</dt><dd>@(Model.Quyen?.TenQuyen ?? "—")</dd>
+        <dt>Nhân viên</dt><dd>@(Model.NhanVien?.HoTen ?? "—")</dd>
+        <dt>Mã quyền</dt><dd>@(Model.MaQuyen)</dd>
+        <dt>Mã nhân viên</dt><dd>@(Model.MaNV)</dd>
+    </dl>
+    <div class="ad-chan">
+        @if (coSua)
+        {
+            <a class="btn" href="@Url.Action("Edit", new { MaQuyen = Model.MaQuyen, MaNV = Model.MaNV })">Sửa</a>
+        }
+        @if (coXoa)
+        {
+            <a class="btn btn-nguy" href="@Url.Action("Delete", new { MaQuyen = Model.MaQuyen, MaNV = Model.MaNV })">Xóa</a>
+        }
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Quay lại danh sách</a>
+    </div>
+</div>

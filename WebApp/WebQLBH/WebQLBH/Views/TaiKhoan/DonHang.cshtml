@@ -1,0 +1,28 @@
+﻿@using System.Globalization
+@model List<WebQLBH.Services.DonView>
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+}
+<section class="ft-wrap od-sec">
+    <div class="od-top"><h1>Đơn hàng của tôi</h1><a asp-controller="Home" asp-action="CuaHang">Tiếp tục mua sắm →</a></div>
+    @if (!Model.Any())
+    {
+        <div class="ft-none od-none">Bạn chưa có đơn hàng nào.</div>
+    }
+    @foreach (var d in Model)
+    {
+        var ten = d.Dong.Select(l => l.SP?.TenSanPham ?? l.MaSP).ToList();
+        <article class="od-card">
+            <div class="od-main">
+                <div class="od-code">Đơn @d.Don.MaDBH.Trim() <span class="od-date">· @d.Don.NgayDat.ToString("HH:mm dd/MM/yyyy")</span></div>
+                <div class="od-items">@(ten.Count == 0 ? "Không có sản phẩm" : ten[0] + (ten.Count > 1 ? " và " + (ten.Count - 1) + " sản phẩm khác" : ""))</div>
+            </div>
+            <div class="od-right">
+                <div class="od-total">@d.Tong.ToString("N0", vn) ₫</div>
+                <a class="od-link" asp-action="ChiTietDon" asp-route-id="@d.Don.MaDBH.Trim()">Xem chi tiết</a>
+            </div>
+        </article>
+    }
+</section>

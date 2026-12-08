@@ -1,0 +1,20 @@
+@using System.Globalization
+@model WebQLBH.Models.SP
+@{
+    var ma = Model.MaSP?.Trim();
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    var img = Url.Content("~/images/sp/" + Model.AnhSP);
+}
+<article class="ft-card">
+    <a class="ft-card-img" asp-controller="Home" asp-action="ChiTiet" asp-route-id="@ma">
+        <img src="@img" alt="@Model.TenSanPham" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" />
+        <span class="ft-price">@Model.DonGia.ToString("N0", vn) ₫</span>
+    </a>
+    <div class="ft-card-body">
+        <div>
+            <small>@Model.LoaiSP?.TenLSP</small>
+            <a class="ft-card-name" asp-controller="Home" asp-action="ChiTiet" asp-route-id="@ma">@Model.TenSanPham</a>
+        </div>
+        <button type="button" class="ft-add" data-add data-id="@ma" data-name="@Model.TenSanPham" data-price="@((long)Model.DonGia)" data-img="@img" aria-label="Thêm vào giỏ">+</button>
+    </div>
+</article>

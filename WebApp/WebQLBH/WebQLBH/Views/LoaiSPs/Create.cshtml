@@ -1,0 +1,32 @@
+﻿@model WebQLBH.Models.LoaiSP
+@{
+    ViewData["Title"] = "Thêm loại sản phẩm";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Thêm loại sản phẩm</h1>
+</div>
+<form method="post" asp-action="Create" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <div class="ad-luoi">
+        <div class="ad-o rong">
+            <label asp-for="TenLSP">Tên loại sản phẩm <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenLSP" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="TenLSP" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="MaNSP">Nhóm sản phẩm <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaNSP" asp-items="ViewBag.NhomSPs" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaNSP" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Thêm mới</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

@@ -1,0 +1,39 @@
+@using System.Globalization
+@model WebQLBH.Models.SP
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = Model.TenSanPham;
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    var img = Url.Content("~/images/sp/" + Model.AnhSP);
+    var lq = ViewBag.LienQuan as List<WebQLBH.Models.SP> ?? new List<WebQLBH.Models.SP>();
+}
+<section class="ft-wrap ft-detail">
+    <div class="ft-detail-img"><img src="@img" alt="@Model.TenSanPham" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" /></div>
+    <div class="ft-detail-info">
+        <div class="ft-crumbs">
+            <a asp-action="CuaHang">Cửa hàng</a>
+            @if (Model.LoaiSP != null) { <a asp-action="CuaHang" asp-route-loai="@Model.MaLSP">@Model.LoaiSP.TenLSP</a> }
+        </div>
+        <h1>@Model.TenSanPham</h1>
+        <p class="ft-lead">@Model.MoTaTT</p>
+        <div class="ft-bigprice">@Model.DonGia.ToString("N0", vn) ₫ <small>/ @Model.DonViTinh?.TenDVT</small></div>
+        <ul class="ft-facts">
+            <li><span>Mã sản phẩm</span><b>@Model.MaSP?.Trim()</b></li>
+            <li><span>Loại</span><b>@Model.LoaiSP?.TenLSP</b></li>
+            <li><span>Nhóm</span><b>@Model.LoaiSP?.NhomSP?.TenNSP</b></li>
+            <li><span>Giao hàng</span><b>Miễn phí vận chuyển</b></li>
+        </ul>
+        <div class="ft-buy">
+            <div class="ft-qty big"><button type="button" data-step="-1">−</button><input id="ftQty" value="1" /><button type="button" data-step="1">+</button></div>
+            <button type="button" class="ft-btn" data-add data-useqty="1" data-id="@Model.MaSP?.Trim()" data-name="@Model.TenSanPham" data-price="@((long)Model.DonGia)" data-img="@img">Thêm vào giỏ</button>
+        </div>
+    </div>
+</section>
+<section class="ft-wrap ft-sec"><div class="ft-panel plain"><h2>Thông tin chi tiết</h2><p class="ft-desc">@Model.ThongTinCT</p></div></section>
+@if (lq.Any())
+{
+    <section class="ft-wrap ft-sec">
+        <div class="ft-sec-head"><h2>Có thể bạn thích</h2></div>
+        <div class="ft-grid">@foreach (var s in lq) { <partial name="_SpCard" model="s" /> }</div>
+    </section>
+}

@@ -1,0 +1,67 @@
+﻿@model IEnumerable<WebQLBH.Models.Quyen>
+@{
+    ViewData["Title"] = "Quyền";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Quyền</h1>
+    <input id="ad-tim" class="ad-tim" type="search" placeholder="Tìm trong danh sách..." aria-label="Tìm trong danh sách" />
+    @if (coThem)
+    {
+        <a class="btn" href="@Url.Action("Create")">Thêm quyền</a>
+    }
+    <p class="sub">@Model.Count() quyền</p>
+</div>
+<div class="ad-tb ok" style="background:#eef4fa;color:#24425c">Quyền "Quản trị" được hệ thống dùng để nhận biết quản trị viên nên không đổi tên hay xóa được.</div>
+@if (TempData["Loi"] is string tbLoi)
+{
+    <div class="ad-tb loi" role="alert">@tbLoi</div>
+}
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<div class="ad-the ad-cuon">
+@if (!Model.Any())
+{
+    <div class="ad-trong">Chưa có dữ liệu.</div>
+}
+else
+{
+    <table class="ad-bang">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên quyền</th>
+                <th>Mô tả</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@(item.MaQuyen)</td>
+                <td>@(item.TenQuyen)</td>
+                <td>@(item.MoTa)</td>
+                <td class="hd">
+                    <a class="hd-a" href="@Url.Action("Details", new { MaQuyen = item.MaQuyen })">Chi tiết</a>
+                    @if (coSua)
+                    {
+                        <a class="hd-a" href="@Url.Action("Edit", new { MaQuyen = item.MaQuyen })">Sửa</a>
+                    }
+                    @if (coXoa)
+                    {
+                        <a class="hd-a xoa" href="@Url.Action("Delete", new { MaQuyen = item.MaQuyen })">Xóa</a>
+                    }
+                </td>
+            </tr>
+}
+        </tbody>
+    </table>
+    <div id="ad-khong-thay" class="ad-trong" style="display:none">Không có dòng nào khớp.</div>
+}
+</div>

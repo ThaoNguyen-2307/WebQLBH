@@ -1,0 +1,27 @@
+﻿@model WebQLBH.Models.Tinh
+@{
+    ViewData["Title"] = "Sửa tỉnh";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Sửa tỉnh</h1>
+</div>
+<form method="post" asp-action="Edit" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" asp-for="MaTinh" />
+    <div class="ad-luoi">
+        <div class="ad-o"><label>Mã</label><input class="ad-in" value="@Model.MaTinh" disabled /></div>
+        <div class="ad-o rong">
+            <label asp-for="TenTinh">Tên tỉnh <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenTinh" type="text" class="ad-in" maxlength="15" required />
+            <span asp-validation-for="TenTinh" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

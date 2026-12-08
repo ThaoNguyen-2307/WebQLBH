@@ -1,0 +1,34 @@
+﻿@model WebQLBH.Models.KhachHang
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Chi tiết khách hàng</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <dl class="ad-ct">
+        <dt>Mã</dt><dd>@(Model.MaKH)</dd>
+        <dt>Họ</dt><dd>@(Model.HoKH ?? "—")</dd>
+        <dt>Tên</dt><dd>@(Model.TenKH ?? "—")</dd>
+        <dt>Điện thoại</dt><dd>@(Model.DienThoai ?? "—")</dd>
+        <dt>Email</dt><dd>@(Model.Email ?? "—")</dd>
+        <dt>Địa chỉ</dt><dd>@(Model.DiaChi ?? "—")</dd>
+        <dt>Xã/Phường</dt><dd>@(Model.XaPhuong?.TenXP ?? "—")</dd>
+        <dt>Tên đăng nhập</dt><dd>@(Model.TenDN ?? "—")</dd>
+    </dl>
+    <div class="ad-chan">
+        @if (coSua)
+        {
+            <a class="btn" href="@Url.Action("Edit", new { MaKH = Model.MaKH })">Sửa</a>
+        }
+        @if (coXoa)
+        {
+            <a class="btn btn-nguy" href="@Url.Action("Delete", new { MaKH = Model.MaKH })">Xóa</a>
+        }
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Quay lại danh sách</a>
+    </div>
+</div>

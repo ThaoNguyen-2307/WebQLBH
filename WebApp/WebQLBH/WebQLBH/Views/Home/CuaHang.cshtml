@@ -1,0 +1,74 @@
+@model WebQLBH.Models.HomeViewModel
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Cửa hàng";
+    ViewData["TuKhoa"] = Model.TuKhoa;
+    string U(byte? nhom, short? loai, string? gia, string? sx, int trang = 1) =>
+        Url.Action("CuaHang", "Home", new { q = Model.TuKhoa, nhom, loai, gia, sapxep = sx, trang })!;
+    var nhoms = Model.DanhMuc.Where(l => l.NhomSP != null).GroupBy(l => l.MaNSP)
+        .Select(g => new { Ma = g.Key, Ten = g.First().NhomSP!.TenNSP, Loai = g.ToList() }).ToList();
+    var gias = new[] { ("duoi500", "Dưới 500.000 ₫"), ("500-2tr", "500K – 2 triệu"), ("2-10tr", "2 – 10 triệu"), ("tren10tr", "Trên 10 triệu") };
+}
+<section class="ft-wrap ft-shop">
+    <aside class="ft-filter">
+        <h6>Nhóm sản phẩm</h6>
+        <a class="@(!Model.MaNSP.HasValue && !Model.MaLSP.HasValue ? "on" : "")" href="@U(null, null, Model.Gia, Model.SapXep)">Tất cả</a>
+        @foreach (var n in nhoms)
+        {
+            var mo = Model.MaNSP == n.Ma || (Model.MaLSP.HasValue && n.Loai.Any(l => l.MaLSP == Model.MaLSP));
+            <a class="@(mo && !Model.MaLSP.HasValue ? "on" : "")" href="@U(n.Ma, null, Model.Gia, Model.SapXep)">@n.Ten</a>
+            if (mo)
+            {
+                foreach (var l in n.Loai)
+                {
+                    <a class="sub @(Model.MaLSP == l.MaLSP ? "on" : "")" href="@U(null, l.MaLSP, Model.Gia, Model.SapXep)">@l.TenLSP</a>
+                }
+            }
+        }
+        <h6>Khoảng giá</h6>
+        <div class="ft-pills">
+            @foreach (var g in gias)
+            {
+                <a class="@(Model.Gia == g.Item1 ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia == g.Item1 ? null : g.Item1, Model.SapXep)">@g.Item2</a>
+            }
+        </div>
+    </aside>
+
+    <div>
+        <div class="ft-shop-head">
+            <div>
+                <h1>@(string.IsNullOrWhiteSpace(Model.TuKhoa) ? "Tất cả sản phẩm" : "Kết quả cho “" + Model.TuKhoa + "”")</h1>
+                <span>@Model.Tong sản phẩm</span>
+            </div>
+            <div class="ft-pills">
+                <a class="@(string.IsNullOrEmpty(Model.SapXep) ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, null)">Mặc định</a>
+                <a class="@(Model.SapXep == "giatang" ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, "giatang")">Giá tăng</a>
+                <a class="@(Model.SapXep == "giagiam" ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, "giagiam")">Giá giảm</a>
+                <a class="@(Model.SapXep == "ten" ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, "ten")">A → Z</a>
+            </div>
+        </div>
+
+        @if (!Model.SanPham.Any())
+        {
+            <div class="ft-none">Chưa có sản phẩm phù hợp. <a asp-action="CuaHang">Xem tất cả</a></div>
+        }
+        else
+        {
+            <div class="ft-grid g3">
+                @foreach (var s in Model.SanPham) { <partial name="_SpCard" model="s" /> }
+            </div>
+        }
+
+        @if (Model.TongTrang > 1)
+        {
+            <nav class="ft-pager">
+                @if (Model.Trang > 1) { <a href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, Model.SapXep, Model.Trang - 1)">‹</a> }
+                @for (int p = 1; p <= Model.TongTrang; p++)
+                {
+                    <a class="@(p == Model.Trang ? "on" : "")" href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, Model.SapXep, p)">@p</a>
+                }
+                @if (Model.Trang < Model.TongTrang) { <a href="@U(Model.MaNSP, Model.MaLSP, Model.Gia, Model.SapXep, Model.Trang + 1)">›</a> }
+            </nav>
+        }
+    </div>
+</section>

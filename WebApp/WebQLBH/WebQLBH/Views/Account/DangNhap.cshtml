@@ -1,0 +1,55 @@
+﻿@{
+    Layout = null;
+    var quanTri = ViewData["QuanTri"] is true;
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var thongBao = TempData["Loi"] as string;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(quanTri ? "Đăng nhập quản trị" : "Đăng nhập nhân viên") · Fit</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/dangnhap.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="khung @(quanTri ? "qt" : "nv")">
+        <h1>@(quanTri ? "Đăng nhập quản trị" : "Đăng nhập nhân viên")</h1>
+        <p class="mota">@(quanTri ? "Dành cho quản trị viên của cửa hàng." : "Dành cho nhân viên của cửa hàng.")</p>
+
+        @if (!string.IsNullOrEmpty(thongBao))
+        {
+            <p class="loi" role="alert">@thongBao</p>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p class="loi" role="alert">@e.ErrorMessage</p>
+            }
+        }
+
+        <form method="post" action="@Url.Action(quanTri ? "QuanTri" : "Login", "Account")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <label for="TenDN">Tên đăng nhập</label>
+            <input id="TenDN" name="TenDN" type="text" maxlength="50" autocomplete="username" autofocus required />
+
+            <label for="MatKhau">Mật khẩu</label>
+            <input id="MatKhau" name="MatKhau" type="password" maxlength="50" autocomplete="current-password" required />
+
+            <button type="submit">Đăng nhập</button>
+        </form>
+
+        <div class="chan">
+            <a href="@Url.Action("Index", "Account")">Chọn loại tài khoản khác</a>
+            <a href="@Url.Action("Index", "Home")">Về cửa hàng</a>
+        </div>
+    </main>
+    <script src="~/js/matkhau.js" asp-append-version="true"></script>
+</body>
+</html>

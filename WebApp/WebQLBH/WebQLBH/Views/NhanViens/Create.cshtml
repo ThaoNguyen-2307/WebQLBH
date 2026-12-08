@@ -1,0 +1,58 @@
+﻿@model WebQLBH.Models.NhanVien
+@{
+    ViewData["Title"] = "Thêm nhân viên";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Thêm nhân viên</h1>
+</div>
+<form method="post" asp-action="Create" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <div class="ad-luoi">
+        <div class="ad-o">
+            <label asp-for="HoNV">Họ nhân viên <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="HoNV" type="text" class="ad-in" maxlength="30" required />
+            <span asp-validation-for="HoNV" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="TenNV">Tên nhân viên <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenNV" type="text" class="ad-in" maxlength="20" required />
+            <span asp-validation-for="TenNV" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="DienThoai">Điện thoại <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="DienThoai" type="tel" class="ad-in" maxlength="11" required />
+            <span asp-validation-for="DienThoai" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="Email">Email <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="Email" type="email" class="ad-in" maxlength="40" required />
+            <span asp-validation-for="Email" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="TenDN">Tên đăng nhập <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenDN" type="text" class="ad-in" maxlength="50" required />
+            <span asp-validation-for="TenDN" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="AnhNV">Ảnh (đường dẫn)</label>
+            <input asp-for="AnhNV" type="text" class="ad-in" maxlength="250" />
+            <span asp-validation-for="AnhNV" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaPB">Phòng ban <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaPB" asp-items="ViewBag.PhongBans" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaPB" class="ad-err"></span>
+        </div>
+    </div>
+    <p class="goiy" style="margin:16px 0 0">Mật khẩu mặc định của nhân viên mới là tên đăng nhập. Nhân viên tự đổi ở mục "Đổi mật khẩu"; quản trị có thể bấm "Đặt lại mật khẩu" ở danh sách.</p>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Thêm mới</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

@@ -1,0 +1,84 @@
+@{
+    // Khung chung cho mọi trang quản lý. Thông tin người dùng do SessionAuthorize nạp MỚI từ CSDL ở mỗi lần mở trang.
+    var dangNhap = Context.Items["MaNV"] is byte;
+    var quanTri = Context.Items["QuanTri"] is true;
+    var hoTen = Context.Items["HoTen"] as string ?? "";
+    var ctrl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+
+    // (controller, tên hiển thị, ghi chú ngắn cho nhân viên)
+    var nhom = new List<(string Tieu, bool CanQuanTri, List<(string C, string Ten, string? Ghi)> Muc)>
+    {
+        ("Bán hàng", false, new List<(string C, string Ten, string? Ghi)> { ("DonBHs", "Đơn bán hàng", null), ("CTBHs", "Chi tiết đơn bán", null), ("KhachHangs", "Khách hàng", "chỉ xem") }),
+        ("Mua hàng", false, new List<(string C, string Ten, string? Ghi)> { ("DonMHs", "Đơn mua hàng", null), ("CTMHs", "Chi tiết đơn mua", null), ("NhaCCs", "Nhà cung cấp", null) }),
+        ("Sản phẩm", false, new List<(string C, string Ten, string? Ghi)> { ("SPs", "Sản phẩm", null), ("LoaiSPs", "Loại sản phẩm", null), ("NhomSPs", "Nhóm sản phẩm", null), ("DonViTinhs", "Đơn vị tính", null) }),
+        ("Nhân sự và hệ thống", true, new List<(string C, string Ten, string? Ghi)> { ("NhanViens", "Nhân viên", null), ("PhongBans", "Phòng ban", null), ("Quyens", "Quyền", null), ("PhanQuyens", "Phân quyền", null) }),
+        ("Địa lý", true, new List<(string C, string Ten, string? Ghi)> { ("Tinhs", "Tỉnh", null), ("XaPhuongs", "Xã/Phường", null) }),
+    };
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Quản lý Fit</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="@(quanTri ? "vt-qt" : "vt-nv")">
+    <header class="ad-top">
+        @if (dangNhap)
+        {
+            <button type="button" class="ad-menu-btn" id="ad-menu-btn" aria-label="Mở menu">☰</button>
+        }
+        <a class="ad-brand" href="@Url.Action("Index", "Admin")"><img src="~/images/logo.png" alt="" onerror="this.style.display='none'" />Fit · Quản lý</a>
+        <span class="gian"></span>
+        @if (dangNhap)
+        {
+            <span class="ad-vaitro @(quanTri ? "qt" : "")">@(quanTri ? "Quản trị" : "Nhân viên")</span>
+            <span class="ad-ten">@hoTen</span>
+            <a class="ad-link" href="@Url.Action("Index", "Home")">Xem cửa hàng</a>
+            <a class="ad-link" href="@Url.Action("DoiMatKhau", "Account")">Đổi mật khẩu</a>
+            <form method="post" action="@Url.Action("Logout", "Account")">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="ad-link">Đăng xuất</button>
+            </form>
+        }
+        else
+        {
+            <a class="ad-link" href="@Url.Action("Index", "Account")">Đăng nhập</a>
+        }
+    </header>
+
+    <div class="ad-khung" style="@(dangNhap ? "" : "grid-template-columns:1fr")">
+        @if (dangNhap)
+        {
+            <nav class="ad-side" aria-label="Menu quản lý">
+                <a href="@Url.Action("Index", "Admin")" class="@(ctrl == "Admin" ? "on" : "")">Tổng quan</a>
+                @foreach (var n in nhom)
+                {
+                    if (n.CanQuanTri && !quanTri) { continue; }
+                    <h6>@n.Tieu</h6>
+                    foreach (var m in n.Muc)
+                    {
+                        <a href="@Url.Action("Index", m.C)" class="@(ctrl == m.C ? "on" : "")">
+                            @m.Ten
+                            @if (m.Ghi != null && !quanTri)
+                            {
+                                <span class="xem">(@m.Ghi)</span>
+                            }
+                        </a>
+                    }
+                }
+            </nav>
+        }
+        <main class="ad-main">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/js/matkhau.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

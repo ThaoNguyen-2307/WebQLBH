@@ -1,0 +1,28 @@
+﻿@model WebQLBH.Models.SP
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Xóa sản phẩm</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <div class="ad-xoa-hoi">Bạn có chắc muốn xóa sản phẩm này? Việc xóa không thể hoàn tác.</div>
+    <dl class="ad-ct">
+        <dt>Mã</dt><dd>@(Model.MaSP ?? "—")</dd>
+        <dt>Tên sản phẩm</dt><dd>@(Model.TenSanPham ?? "—")</dd>
+        <dt>Loại</dt><dd>@((Model.LoaiSP?.TenLSP ?? Convert.ToString(Model.MaLSP)) ?? "—")</dd>
+        <dt>Đơn vị tính</dt><dd>@((Model.DonViTinh?.TenDVT ?? Convert.ToString(Model.MaDVT)) ?? "—")</dd>
+        <dt>Đơn giá</dt><dd>@(string.Format("{0:N0} đ", Model.DonGia))</dd>
+        <dt>Ảnh</dt><dd>@if (!string.IsNullOrWhiteSpace(Model.AnhSP)) { <img class="ad-anh lon" src="@Url.Content("~/images/sp/" + Model.AnhSP.Trim())" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" /> } else { <span>—</span> }</dd>
+    </dl>
+    <form method="post" action="@Url.Action("Delete")" class="ad-chan">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.MaSP" />
+        <button type="submit" class="btn btn-nguy">Xóa</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </form>
+</div>

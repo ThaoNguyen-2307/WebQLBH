@@ -1,0 +1,34 @@
+﻿@model WebQLBH.Models.XaPhuong
+@{
+    ViewData["Title"] = "Sửa xã/phường";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Sửa xã/phường</h1>
+</div>
+<form method="post" asp-action="Edit" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" asp-for="MaXP" />
+    <div class="ad-luoi">
+        <div class="ad-o"><label>Mã</label><input class="ad-in" value="@Model.MaXP" disabled /></div>
+        <div class="ad-o rong">
+            <label asp-for="TenXP">Tên xã/phường <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenXP" type="text" class="ad-in" maxlength="30" required />
+            <span asp-validation-for="TenXP" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="MaTinh">Tỉnh <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaTinh" asp-items="ViewBag.Tinhs" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaTinh" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

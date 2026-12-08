@@ -1,0 +1,64 @@
+﻿@model IEnumerable<WebQLBH.Models.NhomSP>
+@{
+    ViewData["Title"] = "Nhóm sản phẩm";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Nhóm sản phẩm</h1>
+    <input id="ad-tim" class="ad-tim" type="search" placeholder="Tìm trong danh sách..." aria-label="Tìm trong danh sách" />
+    @if (coThem)
+    {
+        <a class="btn" href="@Url.Action("Create")">Thêm nhóm sản phẩm</a>
+    }
+    <p class="sub">@Model.Count() nhóm sản phẩm</p>
+</div>
+@if (TempData["Loi"] is string tbLoi)
+{
+    <div class="ad-tb loi" role="alert">@tbLoi</div>
+}
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<div class="ad-the ad-cuon">
+@if (!Model.Any())
+{
+    <div class="ad-trong">Chưa có dữ liệu.</div>
+}
+else
+{
+    <table class="ad-bang">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên nhóm sản phẩm</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@(item.MaNSP)</td>
+                <td>@(item.TenNSP)</td>
+                <td class="hd">
+                    <a class="hd-a" href="@Url.Action("Details", new { id = item.MaNSP })">Chi tiết</a>
+                    @if (coSua)
+                    {
+                        <a class="hd-a" href="@Url.Action("Edit", new { id = item.MaNSP })">Sửa</a>
+                    }
+                    @if (coXoa)
+                    {
+                        <a class="hd-a xoa" href="@Url.Action("Delete", new { id = item.MaNSP })">Xóa</a>
+                    }
+                </td>
+            </tr>
+}
+        </tbody>
+    </table>
+    <div id="ad-khong-thay" class="ad-trong" style="display:none">Không có dòng nào khớp.</div>
+}
+</div>

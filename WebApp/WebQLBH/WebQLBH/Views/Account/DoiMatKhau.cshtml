@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Đổi mật khẩu";
+}
+<div class="ad-dau">
+    <h1>Đổi mật khẩu</h1>
+    <p class="sub">Dành cho tài khoản bạn đang đăng nhập.</p>
+</div>
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<form method="post" action="@Url.Action("DoiMatKhau", "Account")" class="ad-the ad-form" style="max-width:480px">
+    @Html.AntiForgeryToken()
+    @if (!ViewData.ModelState.IsValid)
+    {
+        foreach (var e in ViewData.ModelState.Values.SelectMany(x => x.Errors))
+        {
+            <div class="ad-tb loi" role="alert">@e.ErrorMessage</div>
+        }
+    }
+    <div class="ad-luoi" style="grid-template-columns:1fr">
+        <div class="ad-o">
+            <label for="MatKhauCu">Mật khẩu hiện tại <span class="bat" aria-hidden="true">*</span></label>
+            <input id="MatKhauCu" name="MatKhauCu" type="password" class="ad-in" maxlength="50" autocomplete="current-password" required />
+        </div>
+        <div class="ad-o">
+            <label for="MatKhauMoi">Mật khẩu mới <span class="bat" aria-hidden="true">*</span></label>
+            <input id="MatKhauMoi" name="MatKhauMoi" type="password" class="ad-in" minlength="6" maxlength="50" autocomplete="new-password" required />
+            <span class="goiy">Từ 6 đến 50 ký tự.</span>
+        </div>
+        <div class="ad-o">
+            <label for="NhapLai">Nhập lại mật khẩu mới <span class="bat" aria-hidden="true">*</span></label>
+            <input id="NhapLai" name="NhapLai" type="password" class="ad-in" minlength="6" maxlength="50" autocomplete="new-password" required />
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Đổi mật khẩu</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index", "Admin")">Về tổng quan</a>
+    </div>
+</form>

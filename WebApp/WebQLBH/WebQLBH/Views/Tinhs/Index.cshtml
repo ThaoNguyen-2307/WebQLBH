@@ -1,0 +1,64 @@
+﻿@model IEnumerable<WebQLBH.Models.Tinh>
+@{
+    ViewData["Title"] = "Tỉnh";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Tỉnh</h1>
+    <input id="ad-tim" class="ad-tim" type="search" placeholder="Tìm trong danh sách..." aria-label="Tìm trong danh sách" />
+    @if (coThem)
+    {
+        <a class="btn" href="@Url.Action("Create")">Thêm tỉnh</a>
+    }
+    <p class="sub">@Model.Count() tỉnh</p>
+</div>
+@if (TempData["Loi"] is string tbLoi)
+{
+    <div class="ad-tb loi" role="alert">@tbLoi</div>
+}
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<div class="ad-the ad-cuon">
+@if (!Model.Any())
+{
+    <div class="ad-trong">Chưa có dữ liệu.</div>
+}
+else
+{
+    <table class="ad-bang">
+        <thead>
+            <tr>
+                <th>Mã tỉnh</th>
+                <th>Tên tỉnh</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@(item.MaTinh)</td>
+                <td>@(item.TenTinh)</td>
+                <td class="hd">
+                    <a class="hd-a" href="@Url.Action("Details", new { MaTinh = item.MaTinh })">Chi tiết</a>
+                    @if (coSua)
+                    {
+                        <a class="hd-a" href="@Url.Action("Edit", new { MaTinh = item.MaTinh })">Sửa</a>
+                    }
+                    @if (coXoa)
+                    {
+                        <a class="hd-a xoa" href="@Url.Action("Delete", new { MaTinh = item.MaTinh })">Xóa</a>
+                    }
+                </td>
+            </tr>
+}
+        </tbody>
+    </table>
+    <div id="ad-khong-thay" class="ad-trong" style="display:none">Không có dòng nào khớp.</div>
+}
+</div>

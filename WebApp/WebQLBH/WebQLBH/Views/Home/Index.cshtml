@@ -1,0 +1,99 @@
+@using System.Globalization
+@model WebQLBH.Models.HomeViewModel
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Trang chủ";
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    var tc = Model.TatCa;
+    var noiBat = tc.OrderByDescending(s => s.DonGia).Take(3).ToList();
+    var nhoms = Model.DanhMuc.Where(l => l.NhomSP != null).GroupBy(l => l.MaNSP)
+        .Select(g => new { Ma = g.Key, Ten = g.First().NhomSP!.TenNSP, Loai = g.Select(x => x.MaLSP).ToList() }).ToList();
+    var ke = Model.DanhMuc.Where(l => tc.Any(s => s.MaLSP == l.MaLSP)).Take(4).ToList();
+    var re = tc.Where(s => s.DonGia < 500000).Take(8).ToList();
+}
+@functions {
+    static string Icon(string? t)
+    {
+        t = (t ?? "").ToLowerInvariant();
+        if (t.Contains("điện tử")) return "📱";
+        if (t.Contains("gia dụng")) return "🍳";
+        if (t.Contains("thời trang")) return "👕";
+        if (t.Contains("làm đẹp")) return "💄";
+        if (t.Contains("thể thao")) return "⚽";
+        if (t.Contains("mẹ")) return "🧸";
+        if (t.Contains("sách")) return "📚";
+        if (t.Contains("thực phẩm")) return "🥤";
+        return "🛍️";
+    }
+}
+
+<section class="ft-wrap ft-hero">
+    <div class="ft-hero-text">
+        <span class="ft-chip">Cửa hàng trực tuyến Fit</span>
+        <h1>Chọn đúng món,<br /><em>vừa vặn</em> với bạn.</h1>
+        <p>Từ công nghệ, gia dụng đến thời trang và sách vở, mọi thứ bạn cần được gom gọn ở một nơi.</p>
+        <form class="ft-hero-search" asp-action="CuaHang" method="get">
+            <input type="text" name="q" placeholder="Thử tìm “tai nghe”, “laptop”, “sách”..." />
+            <button class="ft-btn" type="submit">Tìm ngay</button>
+        </form>
+</div>
+    <div class="ft-collage">
+        @for (int i = 0; i < noiBat.Count; i++)
+        {
+            var s = noiBat[i];
+            <a class="ft-float f@(i)" asp-action="ChiTiet" asp-route-id="@s.MaSP?.Trim()">
+                <img src="~/images/sp/@s.AnhSP" alt="@s.TenSanPham" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" />
+                <div><b>@s.TenSanPham</b><span>@s.DonGia.ToString("N0", vn) ₫</span></div>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="ft-wrap ft-sec">
+    <div class="ft-sec-head"><h2>Khám phá theo nhóm</h2><a asp-action="CuaHang">Xem tất cả →</a></div>
+    <div class="ft-bento">
+        @for (int i = 0; i < nhoms.Count; i++)
+        {
+            var n = nhoms[i];
+            var dem = tc.Count(s => n.Loai.Contains(s.MaLSP));
+            <a class="ft-tile t@(i)" asp-action="CuaHang" asp-route-nhom="@n.Ma">
+                <span class="ft-tile-ic">@Icon(n.Ten)</span>
+                <b>@n.Ten</b>
+                <small>@dem sản phẩm · @n.Loai.Count loại</small>
+            </a>
+        }
+    </div>
+</section>
+
+@foreach (var l in ke)
+{
+    var id = "shelf" + l.MaLSP;
+    <section class="ft-wrap ft-sec">
+        <div class="ft-sec-head">
+            <h2>@l.TenLSP</h2>
+            <div class="ft-arrows">
+                <a asp-action="CuaHang" asp-route-loai="@l.MaLSP">Xem tất cả</a>
+                <button type="button" data-scroll="-1" data-target="@id" aria-label="Trước">‹</button>
+                <button type="button" data-scroll="1" data-target="@id" aria-label="Sau">›</button>
+            </div>
+        </div>
+        <div class="ft-shelf" id="@id">
+            @foreach (var s in tc.Where(x => x.MaLSP == l.MaLSP).Take(10))
+            {
+                <partial name="_SpCard" model="s" />
+            }
+        </div>
+    </section>
+}
+
+@if (re.Any())
+{
+    <section class="ft-wrap ft-sec">
+        <div class="ft-panel">
+            <div class="ft-sec-head"><h2>Giá mềm dưới 500.000 ₫</h2><a asp-action="CuaHang" asp-route-gia="duoi500">Xem thêm →</a></div>
+            <div class="ft-grid">
+                @foreach (var s in re) { <partial name="_SpCard" model="s" /> }
+            </div>
+        </div>
+    </section>
+}

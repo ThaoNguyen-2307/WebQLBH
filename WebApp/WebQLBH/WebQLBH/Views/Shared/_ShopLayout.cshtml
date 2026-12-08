@@ -1,0 +1,135 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Text.Json
+@{
+    var tk = ViewData["TuKhoa"] as string;
+    var maKH = Context.Session.GetInt32("MaKH");
+    var dangNhap = maKH.HasValue;
+    var hoTen = Context.Session.GetString("HoTen") ?? "";
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var fit = JsonSerializer.Serialize(new
+    {
+        user = dangNhap ? new { ma = maKH, ten = hoTen, diaChi = Context.Session.GetString("DiaChi"), xp = Context.Session.GetString("MaXP") } : null,
+        tinhUrl = Url.Action("Tinh", "TaiKhoan"),
+        xpUrl = Url.Action("XaPhuong", "TaiKhoan"),
+        orderUrl = Url.Action("DatHang", "TaiKhoan"),
+        authTab = TempData["AuthTab"] as string,
+        authError = TempData["AuthError"] as string
+    });
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Fit</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/fit.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="ft-top">
+        <div class="ft-wrap">
+            <span>Chào mừng bạn đến với Fit</span>
+            <div id="auth">
+                @if (Context.Session.GetInt32("MaNV").HasValue)
+                {
+                    <a asp-controller="Admin" asp-action="Index">Trang quản lý</a><span class="sep"></span>
+                }
+                @if (dangNhap)
+                {
+                    <span>Xin chào, <b>@hoTen</b></span>
+                    <a asp-controller="TaiKhoan" asp-action="DonHang">Đơn hàng của tôi</a>
+                    <a asp-controller="TaiKhoan" asp-action="DangXuat">Đăng xuất</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Index">Đăng ký</a><span class="sep"></span><a asp-controller="Account" asp-action="Index">Đăng nhập</a>
+                }
+            </div>
+        </div>
+    </div>
+    <header class="ft-nav-wrap">
+        <nav class="ft-nav">
+            <a class="ft-brand" asp-controller="Home" asp-action="Index"><img src="~/images/logo.png" alt="Fit" /><b>Fit</b></a>
+            <div class="ft-links">
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a asp-controller="Home" asp-action="CuaHang">Cửa hàng</a>
+                <a asp-controller="Home" asp-action="CuaHang" asp-route-gia="duoi500">Giá mềm</a>
+            </div>
+            <form class="ft-search" asp-controller="Home" asp-action="CuaHang" method="get">
+                <input type="text" name="q" value="@tk" placeholder="Bạn muốn tìm gì hôm nay?" autocomplete="off" />
+                <button type="submit" aria-label="Tìm">⌕</button>
+            </form>
+            <button type="button" class="ft-cart" id="ftCartBtn" aria-label="Giỏ hàng">🛒<span id="ftCount">0</span></button>
+        </nav>
+    </header>
+
+    <main>@RenderBody()</main>
+
+    <div class="ft-scrim" id="ftScrim"></div>
+    <aside class="ft-drawer" id="ftDrawer" aria-label="Giỏ hàng">
+        <div class="ft-drawer-head"><b>Giỏ hàng của bạn</b><button type="button" id="ftClose" aria-label="Đóng">✕</button></div>
+        <div class="ft-drawer-list" id="ftList"></div>
+        <div class="ft-drawer-foot">
+            <div class="ft-total"><span>Tạm tính</span><b id="ftTotal">0 ₫</b></div>
+            <button type="button" class="ft-btn" id="btnOrder" style="width:100%">Đặt hàng</button>
+        </div>
+    </aside>
+
+    <!-- Đăng nhập / Đăng ký -->
+    <div class="md" id="mAuth"><div class="box">
+        <button type="button" class="x">✕</button>
+        <h3 id="ttl">Chào mừng trở lại</h3>
+        <div class="note" id="note" style="display:none"></div>
+        <div class="tabs"><button type="button" id="tl" class="on">Đăng nhập</button><button type="button" id="ts">Đăng ký</button></div>
+        <form id="fl" method="post" asp-controller="TaiKhoan" asp-action="DangNhap">
+            <input type="hidden" name="returnUrl" value="@back" />
+            <label>Tên đăng nhập</label><input name="tenDN" required maxlength="50" autocomplete="username" />
+            <label>Mật khẩu</label><input name="matKhau" type="password" required autocomplete="current-password" />
+            <button class="ft-btn">Đăng nhập</button>
+        </form>
+        <form id="fs" method="post" asp-controller="TaiKhoan" asp-action="DangKy" style="display:none">
+            <input type="hidden" name="returnUrl" value="@back" />
+            <div class="row2"><div><label>Họ và tên đệm</label><input name="hoKH" required maxlength="30" /></div><div><label>Tên</label><input name="tenKH" required maxlength="20" /></div></div>
+            <div class="row2"><div><label>Số điện thoại</label><input name="dienThoai" maxlength="11" /></div><div><label>Email</label><input name="email" type="email" maxlength="40" /></div></div>
+            <label>Địa chỉ (số nhà, đường)</label><input name="diaChi" required maxlength="50" />
+            <div class="row2"><div><label>Tỉnh/Thành phố</label><select id="sTinh" required><option value="">Đang tải...</option></select></div><div><label>Xã/Phường</label><select name="maXP" id="sXP" required><option value="">-- Chọn Xã/Phường --</option></select></div></div>
+            <label>Tên đăng nhập</label><input name="tenDN" required maxlength="50" autocomplete="username" />
+            <div class="row2"><div><label>Mật khẩu</label><input name="matKhau" type="password" required minlength="6" autocomplete="new-password" /></div><div><label>Nhập lại</label><input name="nhapLai" type="password" required autocomplete="new-password" /></div></div>
+            <button class="ft-btn">Tạo tài khoản</button>
+        </form>
+    </div></div>
+
+    <!-- Đặt hàng -->
+    <div class="md" id="mOrder"><div class="box">
+        <button type="button" class="x">✕</button>
+        <form id="oForm">
+            @Html.AntiForgeryToken()
+            <h3>Đặt hàng</h3>
+            <label>Địa chỉ giao hàng</label><input id="oAddr" required maxlength="50" />
+            <div class="row2"><div><label>Tỉnh/Thành phố</label><select id="oTinh" required><option value="">Đang tải...</option></select></div><div><label>Xã/Phường</label><select id="oXP" required><option value="">-- Chọn Xã/Phường --</option></select></div></div>
+            <div class="note" id="oErr" style="display:none"></div>
+            <div class="sumline" style="margin-top:16px"><span>Phí vận chuyển</span><b>Miễn phí</b></div>
+            <div class="sumline" style="font-size:18px"><span>Tổng cộng</span><b id="oTotal" style="color:var(--deep)"></b></div>
+            <button class="ft-btn" id="oSubmit">Xác nhận đặt hàng</button>
+        </form>
+        <div class="ok" id="oOk" style="display:none"><div class="big">🎉</div><h3>Đặt hàng thành công!</h3><p>Mã đơn của bạn: <b id="code"></b></p>
+            <a class="ft-btn" style="display:inline-block;width:auto" asp-controller="TaiKhoan" asp-action="DonHang">Xem đơn hàng của tôi</a></div>
+    </div></div>
+
+    <footer class="ft-footer">
+        <div class="ft-wrap ft-foot-grid">
+            <div><div class="ft-foot-brand"><img src="~/images/logo.png" alt="" />Fit</div><p>Mua sắm vừa vặn với bạn: gọn, nhanh và dễ chọn.</p></div>
+            <div><h6>Mua sắm</h6><a asp-controller="Home" asp-action="CuaHang">Tất cả sản phẩm</a><a asp-controller="Home" asp-action="CuaHang" asp-route-gia="duoi500">Giá dưới 500K</a></div>
+            <div><h6>Hỗ trợ</h6><a href="#">Hướng dẫn mua hàng</a><a href="#">Chính sách đổi trả</a><a asp-controller="Home" asp-action="Privacy">Bảo mật</a></div>
+            <div><h6>Kết nối</h6><a href="#">Facebook</a><a href="#">Instagram</a></div>
+        </div>
+        <div class="ft-wrap ft-copy">© @DateTime.Now.Year Fit · Bài thực hành PTUD Web</div>
+    </footer>
+    <script>window.FIT = @Html.Raw(fit);</script>
+    <script src="~/js/matkhau.js" asp-append-version="true"></script>
+    <script src="~/js/fit.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

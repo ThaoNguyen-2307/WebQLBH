@@ -1,0 +1,72 @@
+﻿@model IEnumerable<WebQLBH.Models.NhaCC>
+@{
+    ViewData["Title"] = "Nhà cung cấp";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Nhà cung cấp</h1>
+    <input id="ad-tim" class="ad-tim" type="search" placeholder="Tìm trong danh sách..." aria-label="Tìm trong danh sách" />
+    @if (coThem)
+    {
+        <a class="btn" href="@Url.Action("Create")">Thêm nhà cung cấp</a>
+    }
+    <p class="sub">@Model.Count() nhà cung cấp</p>
+</div>
+@if (TempData["Loi"] is string tbLoi)
+{
+    <div class="ad-tb loi" role="alert">@tbLoi</div>
+}
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<div class="ad-the ad-cuon">
+@if (!Model.Any())
+{
+    <div class="ad-trong">Chưa có dữ liệu.</div>
+}
+else
+{
+    <table class="ad-bang">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên nhà cung cấp</th>
+                <th>Điện thoại</th>
+                <th>Email</th>
+                <th>Địa chỉ</th>
+                <th>Xã/Phường</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@(item.MaNCC)</td>
+                <td>@(item.TenNCC)</td>
+                <td>@(item.DienThoai)</td>
+                <td>@(item.Email)</td>
+                <td>@(item.DiaChi)</td>
+                <td>@(item.XaPhuong?.TenXP)</td>
+                <td class="hd">
+                    <a class="hd-a" href="@Url.Action("Details", new { MaNCC = item.MaNCC })">Chi tiết</a>
+                    @if (coSua)
+                    {
+                        <a class="hd-a" href="@Url.Action("Edit", new { MaNCC = item.MaNCC })">Sửa</a>
+                    }
+                    @if (coXoa)
+                    {
+                        <a class="hd-a xoa" href="@Url.Action("Delete", new { MaNCC = item.MaNCC })">Xóa</a>
+                    }
+                </td>
+            </tr>
+}
+        </tbody>
+    </table>
+    <div id="ad-khong-thay" class="ad-trong" style="display:none">Không có dòng nào khớp.</div>
+}
+</div>

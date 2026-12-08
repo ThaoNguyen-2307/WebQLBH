@@ -1,0 +1,25 @@
+﻿@model WebQLBH.Models.DonViTinh
+@{
+    ViewData["Title"] = "Thêm đơn vị tính";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Thêm đơn vị tính</h1>
+</div>
+<form method="post" asp-action="Create" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <div class="ad-luoi">
+        <div class="ad-o rong">
+            <label asp-for="TenDVT">Tên đơn vị tính <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenDVT" type="text" class="ad-in" required />
+            <span asp-validation-for="TenDVT" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Thêm mới</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

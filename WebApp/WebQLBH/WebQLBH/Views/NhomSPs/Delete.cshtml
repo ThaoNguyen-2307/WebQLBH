@@ -1,0 +1,24 @@
+﻿@model WebQLBH.Models.NhomSP
+@{
+    ViewData["Title"] = "Xóa nhóm sản phẩm";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Xóa nhóm sản phẩm</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <div class="ad-xoa-hoi">Bạn có chắc muốn xóa nhóm sản phẩm này? Việc xóa không thể hoàn tác.</div>
+    <dl class="ad-ct">
+        <dt>Mã</dt><dd>@(Model.MaNSP)</dd>
+        <dt>Tên nhóm sản phẩm</dt><dd>@(Model.TenNSP ?? "—")</dd>
+    </dl>
+    <form method="post" action="@Url.Action("Delete")" class="ad-chan">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.MaNSP" />
+        <button type="submit" class="btn btn-nguy">Xóa</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </form>
+</div>

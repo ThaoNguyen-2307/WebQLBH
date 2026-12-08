@@ -1,0 +1,24 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Không có quyền truy cập · Fit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/dangnhap.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="cam">
+        <h1>Bạn không có quyền vào trang này</h1>
+        <p>Trang này chỉ dành cho quản trị viên. Nếu cần, hãy đăng nhập bằng tài khoản quản trị.</p>
+        <div class="nut-hang" style="justify-content:center">
+            <a class="nut" style="--mau:var(--qt);flex:0 0 auto" href="@Url.Action("QuanTri", "Account")">Đăng nhập quản trị</a>
+            <a class="nut vien" style="--mau:var(--nv);flex:0 0 auto" href="@Url.Action("Index", "Admin")">Về trang tổng quan</a>
+        </div>
+    </main>
+</body>
+</html>

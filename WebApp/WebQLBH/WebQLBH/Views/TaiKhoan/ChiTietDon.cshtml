@@ -1,0 +1,35 @@
+﻿@using System.Globalization
+@model WebQLBH.Services.DonView
+@{
+    Layout = "_ShopLayout";
+    var d = Model.Don;
+    ViewData["Title"] = "Đơn " + d.MaDBH.Trim();
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    var diaChi = string.Join(", ", new[] { d.DCGH?.Trim(), Model.XaPhuong, Model.Tinh }.Where(s => !string.IsNullOrWhiteSpace(s)));
+}
+<section class="ft-wrap od-sec">
+    <div class="od-top"><h1>Chi tiết đơn @d.MaDBH.Trim()</h1><a asp-action="DonHang">← Đơn hàng của tôi</a></div>
+    <div class="od-det">
+        <div class="od-info">
+            <div><span>Mã đơn</span><b>@d.MaDBH.Trim()</b></div>
+            <div><span>Đặt lúc</span><b>@d.NgayDat.ToString("HH:mm dd/MM/yyyy")</b></div>
+            <div><span>Ngày giao</span><b>@(d.NgayGiao.HasValue ? d.NgayGiao.Value.ToString("dd/MM/yyyy") : "Chưa có lịch giao")</b></div>
+            <div class="rong"><span>Giao đến</span><b>@diaChi</b></div>
+        </div>
+        <div class="od-lines">
+            @foreach (var l in Model.Dong)
+            {
+                var img = Url.Content("~/images/sp/" + (l.SP?.AnhSP ?? ""));
+                <div class="od-line">
+                    <img src="@img" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" />
+                    <div class="od-ln"><b>@(l.SP?.TenSanPham ?? l.MaSP)</b><span>@l.DGB.ToString("N0", vn) ₫ × @l.SLB</span></div>
+                    <div class="od-lt">@l.ThanhTien.ToString("N0", vn) ₫</div>
+                </div>
+            }
+        </div>
+        <div class="od-sum">
+            <div><span>Phí vận chuyển</span><b>Miễn phí</b></div>
+            <div class="big"><span>Tổng cộng</span><b>@Model.Tong.ToString("N0", vn) ₫</b></div>
+        </div>
+    </div>
+</section>

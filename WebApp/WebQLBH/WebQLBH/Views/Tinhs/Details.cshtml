@@ -1,0 +1,28 @@
+﻿@model WebQLBH.Models.Tinh
+@{
+    ViewData["Title"] = "Chi tiết tỉnh";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || false;
+    var coSua = qt || false;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Chi tiết tỉnh</h1>
+</div>
+<div class="ad-the" style="max-width:760px">
+    <dl class="ad-ct">
+        <dt>Mã tỉnh</dt><dd>@(Model.MaTinh ?? "—")</dd>
+        <dt>Tên tỉnh</dt><dd>@(Model.TenTinh ?? "—")</dd>
+    </dl>
+    <div class="ad-chan">
+        @if (coSua)
+        {
+            <a class="btn" href="@Url.Action("Edit", new { MaTinh = Model.MaTinh })">Sửa</a>
+        }
+        @if (coXoa)
+        {
+            <a class="btn btn-nguy" href="@Url.Action("Delete", new { MaTinh = Model.MaTinh })">Xóa</a>
+        }
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Quay lại danh sách</a>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập · Fit</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/dangnhap.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="chon">
+        <h1>Bạn đăng nhập với tư cách nào?</h1>
+        <p class="dan">Chọn đúng loại tài khoản để vào đúng trang.</p>
+
+        <div class="the-ds">
+            <section class="the kh">
+                <h2>Khách hàng</h2>
+                <p>Mua hàng và xem đơn hàng của bạn.</p>
+                <div class="nut-hang">
+                    <a class="nut" href="@Url.Action("MoDangNhap", "TaiKhoan", new { tab = "login" })">Đăng nhập</a>
+                    <a class="nut vien" href="@Url.Action("MoDangNhap", "TaiKhoan", new { tab = "signup" })">Đăng ký</a>
+                </div>
+            </section>
+
+            <section class="the nv">
+                <h2>Nhân viên</h2>
+                <p>Xử lý đơn hàng, sản phẩm và nhà cung cấp.</p>
+                <div class="nut-hang">
+                    <a class="nut" href="@Url.Action("Login", "Account")">Đăng nhập</a>
+                </div>
+            </section>
+
+            <section class="the qt">
+                <h2>Quản trị viên</h2>
+                <p>Quản lý nhân viên, khách hàng và toàn bộ dữ liệu.</p>
+                <div class="nut-hang">
+                    <a class="nut" href="@Url.Action("QuanTri", "Account")">Đăng nhập</a>
+                </div>
+            </section>
+        </div>
+
+        <a class="ve-shop" href="@Url.Action("Index", "Home")">Về trang cửa hàng</a>
+    </main>
+</body>
+</html>

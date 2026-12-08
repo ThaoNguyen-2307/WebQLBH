@@ -1,0 +1,70 @@
+﻿@model WebQLBH.Models.SP
+@{
+    ViewData["Title"] = "Sửa sản phẩm";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Sửa sản phẩm</h1>
+</div>
+<form method="post" asp-action="Edit" asp-route-id="@Model.MaSP" class="ad-the ad-form">
+    <div asp-validation-summary="ModelOnly" class="ad-tb loi" role="alert"></div>
+    <input type="hidden" asp-for="MaSP" />
+    <div class="ad-luoi">
+        <div class="ad-o">
+            <label asp-for="MaSP">Mã sản phẩm <span class="bat" aria-hidden="true">*</span></label>
+            <input class="ad-in" value="@Model.MaSP" disabled />
+            <span asp-validation-for="MaSP" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="TenSanPham">Tên sản phẩm <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="TenSanPham" type="text" class="ad-in" required />
+            <span asp-validation-for="TenSanPham" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaLSP">Loại sản phẩm <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaLSP" asp-items="ViewBag.MaLSP" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaLSP" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="MaDVT">Đơn vị tính <span class="bat" aria-hidden="true">*</span></label>
+            <select asp-for="MaDVT" asp-items="ViewBag.MaDVT" class="ad-in" required>
+                <option value="">-- Chọn --</option>
+            </select>
+            <span asp-validation-for="MaDVT" class="ad-err"></span>
+        </div>
+        <div class="ad-o">
+            <label asp-for="DonGia">Đơn giá <span class="bat" aria-hidden="true">*</span></label>
+            <input asp-for="DonGia" type="number" class="ad-in" required min="0" step="any" />
+            <span asp-validation-for="DonGia" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="AnhSP">Ảnh sản phẩm (tên file)</label>
+            <input asp-for="AnhSP" type="text" class="ad-in" maxlength="250" placeholder="goi_co_U.jpg" />
+            <span class="goiy">Chỉ cần tên file, ví dụ goi_co_U.jpg. File ảnh nằm trong wwwroot/images/sp.</span>
+            @if (!string.IsNullOrWhiteSpace(Model.AnhSP))
+            {
+                <img class="ad-anh xem" src="@Url.Content("~/images/sp/" + Model.AnhSP.Trim())" alt="Ảnh hiện tại" onerror="this.onerror=null;this.src='@Url.Content("~/images/no-image.svg")'" />
+            }
+            <span asp-validation-for="AnhSP" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="MoTaTT">Mô tả tóm tắt</label>
+            <input asp-for="MoTaTT" type="text" class="ad-in" />
+            <span asp-validation-for="MoTaTT" class="ad-err"></span>
+        </div>
+        <div class="ad-o rong">
+            <label asp-for="ThongTinCT">Thông tin chi tiết</label>
+            <textarea asp-for="ThongTinCT" class="ad-in" rows="4"></textarea>
+            <span asp-validation-for="ThongTinCT" class="ad-err"></span>
+        </div>
+    </div>
+    <div class="ad-nut-hang">
+        <button type="submit" class="btn">Lưu thay đổi</button>
+        <a class="btn btn-nhat" href="@Url.Action("Index")">Hủy</a>
+    </div>
+</form>

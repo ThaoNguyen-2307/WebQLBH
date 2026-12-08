@@ -1,0 +1,70 @@
+﻿@model IEnumerable<WebQLBH.Models.CTMH>
+@{
+    ViewData["Title"] = "Chi tiết đơn mua hàng";
+    var qt = Context.Items["QuanTri"] is true;
+    var coThem = qt || true;
+    var coSua = qt || true;
+    var coXoa = qt;
+}
+<div class="ad-dau">
+    <h1>Chi tiết đơn mua hàng</h1>
+    <input id="ad-tim" class="ad-tim" type="search" placeholder="Tìm trong danh sách..." aria-label="Tìm trong danh sách" />
+    @if (coThem)
+    {
+        <a class="btn" href="@Url.Action("Create")">Thêm chi tiết đơn mua</a>
+    }
+    <p class="sub">@Model.Count() chi tiết đơn mua</p>
+</div>
+@if (TempData["Loi"] is string tbLoi)
+{
+    <div class="ad-tb loi" role="alert">@tbLoi</div>
+}
+@if (TempData["Thanh"] is string tbOk)
+{
+    <div class="ad-tb ok" role="status">@tbOk</div>
+}
+<div class="ad-the ad-cuon">
+@if (!Model.Any())
+{
+    <div class="ad-trong">Chưa có dữ liệu.</div>
+}
+else
+{
+    <table class="ad-bang">
+        <thead>
+            <tr>
+                <th>Đơn mua hàng</th>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@(item.MaDMH)</td>
+                <td>@((item.SP?.TenSanPham ?? item.MaSP))</td>
+                <td>@(item.SLM)</td>
+                <td>@(string.Format("{0:N0} đ", item.DGM))</td>
+                <td>@(string.Format("{0:N0} đ", item.ThanhTien))</td>
+                <td class="hd">
+                    <a class="hd-a" href="@Url.Action("Details", new { MaDMH = item.MaDMH, MaSP = item.MaSP })">Chi tiết</a>
+                    @if (coSua)
+                    {
+                        <a class="hd-a" href="@Url.Action("Edit", new { MaDMH = item.MaDMH, MaSP = item.MaSP })">Sửa</a>
+                    }
+                    @if (coXoa)
+                    {
+                        <a class="hd-a xoa" href="@Url.Action("Delete", new { MaDMH = item.MaDMH, MaSP = item.MaSP })">Xóa</a>
+                    }
+                </td>
+            </tr>
+}
+        </tbody>
+    </table>
+    <div id="ad-khong-thay" class="ad-trong" style="display:none">Không có dòng nào khớp.</div>
+}
+</div>
