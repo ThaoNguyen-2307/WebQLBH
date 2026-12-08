@@ -20,6 +20,15 @@ BEGIN TRY
 END TRY
 BEGIN CATCH PRINT N'Bỏ qua dữ liệu mẫu DonBH: ' + ERROR_MESSAGE() END CATCH
 GO
+
+IF COL_LENGTH('dbo.DonBH', 'TrangThai') IS NULL
+BEGIN
+    ALTER TABLE dbo.DonBH
+    ADD TrangThai NVARCHAR(20) NOT NULL
+        CONSTRAINT DF_DonBH_TrangThai DEFAULT (N'Đang xử lý') WITH VALUES;
+END
+GO
+
 -- CTBH: ghep don ban hang va san pham dang co, don gia lay tu SP
 BEGIN TRY
 	IF NOT EXISTS (SELECT * FROM CTBH)
