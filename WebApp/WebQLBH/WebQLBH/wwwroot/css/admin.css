@@ -11,22 +11,30 @@ body{background:var(--nen);color:var(--muc);font-family:"Be Vietnam Pro","Segoe 
 a{color:var(--deep);text-decoration:none}
 :focus-visible{outline:3px solid var(--mid);outline-offset:2px}
 
-/* ---- thanh trên cùng ---- */
-.ad-top{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--vien);box-shadow:0 4px 18px rgba(47,106,156,.08)}
+/* ---- thanh trên cùng: đồng bộ với thanh của cửa hàng (fit.css) ---- */
+:root{--ad-h:96px}
+.ad-top{position:sticky;top:0;z-index:20;height:var(--ad-h);background:var(--nen)}
+.ad-strip{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;background:var(--lightest);font-size:13px}
+.ad-auth{display:flex;align-items:center;gap:14px}
+.ad-auth a,.ad-auth button{cursor:pointer;font-weight:600;color:var(--deep);background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600}
+.ad-auth a:hover,.ad-auth button:hover{text-decoration:underline}
+.ad-auth form{margin:0}
+.ad-auth a.ad-me{display:inline-flex;align-items:center;gap:8px}
+.ad-auth a.ad-me:hover{text-decoration:none}
+.ad-me:hover b{text-decoration:underline}
+.ad-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--lightest)}
+.ad-nav{height:60px;padding:12px 20px 0}
+.ad-pill{height:48px;display:flex;align-items:center;gap:14px;padding:0 10px 0 20px;background:rgba(255,253,245,.92);backdrop-filter:blur(8px);border-radius:999px;box-shadow:0 8px 28px rgba(47,106,156,.18)}
 .ad-brand{font-weight:800;font-size:20px;color:var(--deep);display:flex;align-items:center;gap:8px}
 .ad-brand img{height:30px}
-.ad-top .gian{flex:1}
+.ad-pill .gian{flex:1}
 .ad-vaitro{padding:3px 14px;border-radius:999px;background:var(--blue);color:var(--ink);font-size:13px;font-weight:700}
 .ad-vaitro.qt{background:var(--ink);color:#fff}
-.ad-ten{color:var(--phu);font-size:14px}
-.ad-top form{margin:0}
-.ad-link,.ad-top button.ad-link{background:none;border:0;padding:7px 12px;border-radius:999px;font:inherit;color:var(--deep);cursor:pointer;font-weight:600}
-.ad-link:hover{background:var(--lightest)}
 .ad-menu-btn{display:none;border:1px solid var(--vien);background:var(--card);border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer;color:var(--ink)}
 
 /* ---- khung: menu bên trái đứng yên, chỉ phần nội dung đổi ---- */
-.ad-khung{display:grid;grid-template-columns:240px 1fr;align-items:start;min-height:calc(100vh - 56px)}
-.ad-side{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;background:var(--lightest);padding:16px 12px 28px;border-right:1px solid var(--vien)}
+.ad-khung{display:grid;grid-template-columns:240px 1fr;align-items:start;min-height:calc(100vh - var(--ad-h))}
+.ad-side{position:sticky;top:var(--ad-h);height:calc(100vh - var(--ad-h));overflow-y:auto;background:var(--lightest);padding:16px 12px 28px;border-right:1px solid var(--vien)}
 .ad-side h6{margin:18px 10px 6px;font-size:13px;font-weight:700;color:var(--phu)}
 .ad-side h6:first-child{margin-top:4px}
 .ad-side a{display:block;padding:8px 14px;margin:2px 0;border-radius:999px;color:var(--ink);font-size:14px;font-weight:500}
@@ -129,12 +137,14 @@ textarea.ad-in{resize:vertical;min-height:90px}
 /* ---- điện thoại ---- */
 @media (max-width:860px){
   .ad-khung{grid-template-columns:1fr}
-  .ad-side{display:none;position:fixed;top:56px;left:0;bottom:0;height:auto;width:260px;z-index:30;box-shadow:0 0 0 100vmax rgba(36,66,92,.35)}
+  .ad-side{display:none;position:fixed;top:var(--ad-h);left:0;bottom:0;height:auto;width:260px;z-index:30;box-shadow:0 0 0 100vmax rgba(36,66,92,.35)}
   body.mo-menu .ad-side{display:block}
   .ad-menu-btn{display:inline-block}
   .ad-main{padding:20px 14px 40px}
   .ad-luoi{grid-template-columns:1fr}
   .ad-ct{grid-template-columns:1fr}
   .ad-ct dt{border-bottom:0;padding-bottom:0}
-  .ad-ten{display:none}
+  .ad-chao{display:none}
+  .ad-strip{justify-content:flex-end}
+  .ad-auth{gap:10px}
 }

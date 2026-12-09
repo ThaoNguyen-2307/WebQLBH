@@ -145,7 +145,7 @@ main{flex:1 0 auto}
 @media(max-width:640px){.od-card{flex-direction:column;align-items:stretch;gap:8px}.od-right{display:flex;align-items:center;justify-content:space-between;text-align:left}.od-info{grid-template-columns:1fr 1fr}}
 
 /* ===== Trang cá nhân + theo dõi đơn ===== */
-.ft-me{display:inline-flex;align-items:center;gap:8px}.ft-me:hover b{text-decoration:underline}
+.ft-me{display:inline-flex;align-items:center;gap:8px}.ft-top a.ft-me:hover{text-decoration:none}.ft-me:hover b{text-decoration:underline}
 .ft-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--lightest)}
 .pf{display:grid;grid-template-columns:250px 1fr;gap:26px;margin-top:30px}
 .pf-side{background:#fffdf5;border-radius:var(--r);padding:22px 16px;align-self:start}
