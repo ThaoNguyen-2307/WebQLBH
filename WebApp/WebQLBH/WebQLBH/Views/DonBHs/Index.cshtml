@@ -58,11 +58,18 @@ else
                 <td>@(item.KhachHang?.HoTen)</td>
                 <td class="hd">
                     <a class="hd-a" href="@Url.Action("Details", new { MaDBH = item.MaDBH })">Chi tiết</a>
-                    @if (item.TrangThai != "Đã xử lý")
+                    @if (item.GiaiDoan == 0)
                     {
                         <form asp-action="CapNhatTrangThai" method="post" style="display:inline">
                             <input type="hidden" name="MaDBH" value="@item.MaDBH" />
-                            <button type="submit" class="hd-a" onclick="return confirm('Xác nhận chuyển đơn hàng này sang Đã xử lý?')">Đánh dấu đã xử lý</button>
+                            <button type="submit" class="hd-a" onclick="return confirm('Đánh dấu đã xử lý? Đơn sẽ chuyển sang Đang vận chuyển, dự kiến giao sau 3 ngày.')">Đánh dấu đã xử lý</button>
+                        </form>
+                    }
+                    else if (item.GiaiDoan == 1)
+                    {
+                        <form asp-action="CapNhatDaGiao" method="post" style="display:inline">
+                            <input type="hidden" name="MaDBH" value="@item.MaDBH" />
+                            <button type="submit" class="hd-a" onclick="return confirm('Xác nhận đơn hàng này đã giao xong?')">Đã giao xong</button>
                         </form>
                     }
                     @if (coSua)

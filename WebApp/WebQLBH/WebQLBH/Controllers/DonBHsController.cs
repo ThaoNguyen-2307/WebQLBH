@@ -107,14 +107,33 @@ public class DonBHsController : Controller
         var donbh = _context.DonBH_CT(MaDBH);
         if (donbh == null) return NotFound();
 
-        if (donbh.TrangThai == "Đã xử lý")
+        if (donbh.NgayGiao.HasValue)
         {
             TempData["Loi"] = "Đơn hàng này đã được xử lý trước đó.";
             return RedirectToAction(nameof(Index));
         }
 
-        _context.DonBH_CapNhatTrangThai(MaDBH, "Đã xử lý");
+        _context.DonBH_DanhDauDaXuLy(MaDBH);
         TempData["Thanh"] = "Đã cập nhật trạng thái đơn hàng thành công.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: DONBHS/CapNhatDaGiao  (đơn đang vận chuyển -> đã giao)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult CapNhatDaGiao(string MaDBH)
+    {
+        var donbh = _context.DonBH_CT(MaDBH);
+        if (donbh == null) return NotFound();
+
+        if (donbh.GiaiDoan != 1)
+        {
+            TempData["Loi"] = "Chỉ đơn đang vận chuyển mới đánh dấu được là đã giao.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _context.DonBH_DanhDauDaGiao(MaDBH);
+        TempData["Thanh"] = "Đã đánh dấu đơn hàng là đã giao.";
         return RedirectToAction(nameof(Index));
     }
 

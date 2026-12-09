@@ -1,0 +1,167 @@
+@using System.Globalization
+@model WebQLBH.Models.HoSoViewModel
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Trang cá nhân";
+    var vn = CultureInfo.GetCultureInfo("vi-VN");
+    var anh = Url.Action("Anh", "CaNhan", new { vai = Model.Loai, v = Model.AnhV });
+    var chuCai = string.IsNullOrEmpty(Model.Ten) ? "?" : Model.Ten.Substring(0, 1).ToUpper();
+    var tabs = new[] { ("tat-ca", "Tất cả", 0), ("dang-xu-ly", "Đang xử lý", 1), ("van-chuyen", "Đang vận chuyển", 2), ("da-giao", "Đã giao", 3) };
+}
+<section class="ft-wrap pf">
+    <aside class="pf-side">
+        <div class="pf-me">
+            @if (Model.CoAnh) { <img class="pf-ava" src="@anh" alt="Ảnh đại diện" /> }
+            else { <div class="pf-ava pf-ava-ph">@chuCai</div> }
+            <b>@Model.HoTen</b>
+            <span class="pf-role">@Model.VaiTro</span>
+        </div>
+        <nav class="pf-menu">
+            <a class="@(Model.Muc == "ho-so" ? "on" : "")" asp-action="Index" asp-route-vai="@Model.Loai" asp-route-muc="ho-so">Hồ sơ của tôi</a>
+            <a class="@(Model.Muc == "mat-khau" ? "on" : "")" asp-action="Index" asp-route-vai="@Model.Loai" asp-route-muc="mat-khau">Đổi mật khẩu</a>
+            @if (Model.Loai == "kh")
+            {
+                <a class="@(Model.Muc == "don-mua" ? "on" : "")" asp-action="Index" asp-route-vai="@Model.Loai" asp-route-muc="don-mua">Đơn mua</a>
+            }
+            else
+            {
+                <a asp-controller="Admin" asp-action="Index">Trang quản lý</a>
+            }
+            @if (Model.CoKH && Model.CoNV)
+            {
+                <a asp-action="Index" asp-route-vai="@(Model.Loai == "kh" ? "nv" : "kh")">Chuyển sang hồ sơ @(Model.Loai == "kh" ? "nhân viên" : "khách hàng")</a>
+            }
+        </nav>
+    </aside>
+
+    <div class="pf-main">
+        @if (TempData["HoSoThanh"] != null) { <div class="pf-alert ok">@TempData["HoSoThanh"]</div> }
+        @if (TempData["HoSoLoi"] != null) { <div class="pf-alert err">@TempData["HoSoLoi"]</div> }
+
+        @if (Model.Muc == "ho-so")
+        {
+            <div class="pf-card">
+                <h2>Hồ sơ của tôi</h2>
+                <p class="pf-sub">Quản lý thông tin để bảo mật tài khoản và giao hàng thuận tiện</p>
+                <div class="pf-grid">
+                    <form method="post" asp-action="CapNhat" class="pf-form">
+                        <input type="hidden" name="loai" value="@Model.Loai" />
+                        <label>Tên đăng nhập</label><div class="pf-ro">@Model.TenDN</div>
+                        @if (Model.Loai == "nv")
+                        {
+                            <label>Phòng ban</label><div class="pf-ro">@(Model.PhongBan ?? "—")</div>
+                        }
+                        <div class="pf-row"><div><label>Họ và tên đệm</label><input name="ho" value="@Model.Ho" required maxlength="30" /></div>
+                            <div><label>Tên</label><input name="ten" value="@Model.Ten" required maxlength="20" /></div></div>
+                        <div class="pf-row"><div><label>Số điện thoại</label><input name="dienThoai" value="@Model.DienThoai" maxlength="11" inputmode="numeric" /></div>
+                            <div><label>Email</label><input name="email" type="email" value="@Model.Email" maxlength="40" /></div></div>
+                        @if (Model.Loai == "kh")
+                        {
+                            <label>Địa chỉ (số nhà, đường)</label><input name="diaChi" value="@Model.DiaChi" required maxlength="50" />
+                            <div class="pf-row"><div><label>Tỉnh/Thành</label><select id="pTinh"><option value="">Đang tải...</option></select></div>
+                                <div><label>Xã/Phường</label><select id="pXP" name="maXP" required><option value="">-- Chọn Xã/Phường --</option></select></div></div>
+                        }
+                        <button class="ft-btn">Lưu thay đổi</button>
+                    </form>
+
+                    <div class="pf-photo">
+                        @if (Model.CoAnh) { <img class="pf-ava big" src="@anh" alt="Ảnh đại diện" /> }
+                        else { <div class="pf-ava big pf-ava-ph">@chuCai</div> }
+                        <form method="post" asp-action="DoiAnh" enctype="multipart/form-data">
+                            <input type="hidden" name="loai" value="@Model.Loai" />
+                            <label class="pf-pick">Chọn ảnh<input type="file" name="anh" accept="image/jpeg,image/png,image/webp" required onchange="this.form.submit()" /></label>
+                        </form>
+                        @if (Model.CoAnh)
+                        {
+                            <form method="post" asp-action="XoaAnh" onsubmit="return confirm('Xóa ảnh đại diện?')">
+                                <input type="hidden" name="loai" value="@Model.Loai" /><button class="pf-link">Xóa ảnh</button>
+                            </form>
+                        }
+                        <small>Dung lượng tối đa 2MB<br />Định dạng: JPG, PNG, WEBP</small>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (Model.Muc == "mat-khau")
+        {
+            <div class="pf-card">
+                <h2>Đổi mật khẩu</h2>
+                <p class="pf-sub">Mật khẩu mới cần từ 6 đến 50 ký tự. Để bảo mật, đừng chia sẻ mật khẩu cho người khác.</p>
+                <form method="post" asp-action="DoiMatKhau" class="pf-form narrow">
+                    <input type="hidden" name="loai" value="@Model.Loai" />
+                    <label>Mật khẩu hiện tại</label><input type="password" name="cu" required autocomplete="current-password" />
+                    <label>Mật khẩu mới</label><input type="password" name="moi" required minlength="6" maxlength="50" autocomplete="new-password" />
+                    <label>Nhập lại mật khẩu mới</label><input type="password" name="nhapLai" required autocomplete="new-password" />
+                    <button class="ft-btn">Xác nhận</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="pf-card">
+                <div class="pf-ohead"><h2>Đơn mua</h2><a asp-controller="Home" asp-action="CuaHang">Tiếp tục mua sắm →</a></div>
+                <div class="pf-steps">
+                    @foreach (var t in tabs)
+                    {
+                        <a class="@(Model.Tab == t.Item1 ? "on" : "")" asp-action="Index" asp-route-vai="kh" asp-route-muc="don-mua" asp-route-tab="@t.Item1">
+                            <span class="pf-step-ic"><span class="material-symbols-rounded" aria-hidden="true">@(t.Item3 switch { 0 => "list_alt", 1 => "package_2", 2 => "local_shipping", _ => "check_box" })</span></span>
+                            @if (Model.Dem[t.Item3] > 0) { <i>@Model.Dem[t.Item3]</i> }
+                            @t.Item2
+                        </a>
+                    }
+                </div>
+                @if (!Model.Don.Any()) { <div class="od-none">Chưa có đơn hàng nào ở mục này.</div> }
+                @foreach (var d in Model.Don)
+                {
+                    var ten = d.Dong.Select(l => l.SP?.TenSanPham ?? l.MaSP).ToList();
+                    var gd = d.Don.GiaiDoan;
+                    <article class="od-card">
+                        <div class="od-main">
+                            <div class="od-code">Đơn @d.Don.MaDBH.Trim() <span class="od-date">· đặt lúc @d.Don.NgayDat.ToString("HH:mm dd/MM/yyyy")</span></div>
+                            <div class="od-items">@(ten.Count == 0 ? "Không có sản phẩm" : ten[0] + (ten.Count > 1 ? " và " + (ten.Count - 1) + " sản phẩm khác" : ""))</div>
+                            <div class="od-track">
+                                <span class="dot on">Đã đặt</span><span class="bar @(gd >= 1 ? "on" : "")"></span>
+                                <span class="dot @(gd >= 1 ? "on" : "")">Đã xử lý</span><span class="bar @(gd >= 2 ? "on" : "")"></span>
+                                <span class="dot @(gd >= 2 ? "on" : "")">Đã giao</span>
+                            </div>
+                            <div class="od-eta">
+                                @if (gd == 0) { <text>Cửa hàng đang xử lý đơn của bạn</text> }
+                                else if (gd == 1) { <text>Đang vận chuyển · dự kiến giao ngày <b>@d.Don.NgayGiao!.Value.ToString("dd/MM/yyyy")</b></text> }
+                                else { <text>Đã giao ngày <b>@d.Don.NgayGiao!.Value.ToString("dd/MM/yyyy")</b></text> }
+                            </div>
+                        </div>
+                        <div class="od-right">
+                            <span class="od-status s@(gd)">@d.Don.TrangThai</span>
+                            <div class="od-total">@d.Tong.ToString("N0", vn) ₫</div>
+                            <a class="od-link" asp-controller="TaiKhoan" asp-action="ChiTietDon" asp-route-id="@d.Don.MaDBH.Trim()">Xem chi tiết</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    @if (Model.Muc == "ho-so" && Model.Loai == "kh")
+    {
+        <script>
+            (function () {
+                var t = document.getElementById('pTinh'), x = document.getElementById('pXP');
+                var tinhChon = @Json.Serialize(Model.MaTinh), xpChon = @Json.Serialize(Model.MaXP);
+                function opt(v, s) { var o = document.createElement('option'); o.value = v; o.textContent = s; return o; }
+                function napXP(m, chon) {
+                    fetch('@Url.Action("XaPhuong", "TaiKhoan")?tinh=' + encodeURIComponent(m)).then(function (r) { return r.json(); }).then(function (l) {
+                        x.innerHTML = ''; x.appendChild(opt('', '-- Chọn Xã/Phường --'));
+                        l.forEach(function (i) { x.appendChild(opt(i.ma, i.ten)); }); if (chon) x.value = chon;
+                    });
+                }
+                fetch('@Url.Action("Tinh", "TaiKhoan")').then(function (r) { return r.json(); }).then(function (l) {
+                    t.innerHTML = ''; t.appendChild(opt('', '-- Chọn Tỉnh/Thành --'));
+                    l.forEach(function (i) { t.appendChild(opt(i.ma, i.ten)); }); t.value = tinhChon; napXP(tinhChon, xpChon);
+                });
+                t.addEventListener('change', function () { napXP(t.value, ''); });
+            })();
+        </script>
+    }
+}

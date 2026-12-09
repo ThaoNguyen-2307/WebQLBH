@@ -824,6 +824,18 @@ namespace WebQLBH.Data
             };
             return Database.ExecuteSqlRaw("EXEC KhachHang_Sua @MaKH, @HoKH, @TenKH, @DienThoai, @Email, @DiaChi, @MaXP, @TenDN, @MatKhau", p);
         }
+        // Khách tự đổi mật khẩu: trả về 0 nếu mật khẩu cũ sai
+        public int KhachHang_DoiMatKhau(short MaKH, string MatKhauCu, string MatKhauMoi)
+        {
+            var p = new[]
+            {
+                new SqlParameter("@MaKH", MaKH),
+                new SqlParameter("@MatKhauCu", SqlDbType.NVarChar, 50) { Value = MatKhauCu },
+                new SqlParameter("@MatKhauMoi", SqlDbType.NVarChar, 50) { Value = MatKhauMoi }
+            };
+            return Database.ExecuteSqlRaw("EXEC KhachHang_DoiMatKhau @MaKH, @MatKhauCu, @MatKhauMoi", p);
+        }
+
         public int KhachHang_Xoa(short MaKH)
         {
             var p = new[]
@@ -888,15 +900,18 @@ namespace WebQLBH.Data
             };
             return Database.ExecuteSqlRaw("EXEC DonBH_Sua @MaDBH, @NgayDat, @NgayGiao, @DCGH, @MaXP, @MaNV, @MaKH", p);
         }
-        public int DonBH_CapNhatTrangThai(string MaDBH, string TrangThai)
+        // Đánh dấu đã xử lý = ghi ngày giao là hôm nay (chỉ khi đơn chưa có ngày giao)
+        public int DonBH_DanhDauDaXuLy(string MaDBH)
         {
-            var p = new[]
-            {
-                new SqlParameter("@MaDBH", SqlDbType.Char, 9) { Value = MaDBH },
-                new SqlParameter("@TrangThai", SqlDbType.NVarChar, 20) { Value = TrangThai }
-            };
-            return Database.ExecuteSqlRaw(
-                "UPDATE DonBH SET TrangThai = @TrangThai WHERE MaDBH = @MaDBH", p);
+            var p = new[] { new SqlParameter("@MaDBH", SqlDbType.Char, 9) { Value = MaDBH } };
+            return Database.ExecuteSqlRaw("EXEC DonBH_DanhDauDaXuLy @MaDBH", p);
+        }
+
+        // Đơn đang vận chuyển -> ghi ngày giao là bây giờ = đã giao
+        public int DonBH_DanhDauDaGiao(string MaDBH)
+        {
+            var p = new[] { new SqlParameter("@MaDBH", SqlDbType.Char, 9) { Value = MaDBH } };
+            return Database.ExecuteSqlRaw("EXEC DonBH_DanhDauDaGiao @MaDBH", p);
         }
 
         public int DonBH_Xoa(string MaDBH)

@@ -16,9 +16,15 @@ namespace WebQLBH.Models
         [Display(Name = "Ngày giao")]
         [DataType(DataType.DateTime)]
         public DateTime? NgayGiao { get; set; }
+        // Không phải cột trong CSDL, suy ra từ NgayGiao (ngày giao dự kiến / đã giao):
+        //   0 = chưa có ngày giao        -> Đang xử lý
+        //   1 = ngày giao còn ở tương lai -> Đang vận chuyển (đã xử lý)
+        //   2 = ngày giao đã tới          -> Đã giao
+        [NotMapped]
+        public int GiaiDoan => !NgayGiao.HasValue ? 0 : (NgayGiao.Value > DateTime.Now ? 1 : 2);
         [Display(Name = "Trạng thái đơn hàng")]
-        [StringLength(20)]
-        public string TrangThai { get; set; } = "Đang xử lý";
+        [NotMapped]
+        public string TrangThai => GiaiDoan switch { 0 => "Đang xử lý", 1 => "Đang vận chuyển", _ => "Đã giao" };
         [Display(Name = "Địa chỉ giao hàng")]
         [StringLength(50)]
         public string DCGH { get; set; } = null!;

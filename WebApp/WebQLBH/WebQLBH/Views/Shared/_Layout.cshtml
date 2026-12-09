@@ -39,6 +39,7 @@
             <span class="ad-vaitro @(quanTri ? "qt" : "")">@(quanTri ? "Quản trị" : "Nhân viên")</span>
             <span class="ad-ten">@hoTen</span>
             <a class="ad-link" href="@Url.Action("Index", "Home")">Xem cửa hàng</a>
+            <a class="ad-link" href="@Url.Action("Index", "CaNhan", new { vai = "nv" })">Hồ sơ cá nhân</a>
             <a class="ad-link" href="@Url.Action("DoiMatKhau", "Account")">Đổi mật khẩu</a>
             <form method="post" action="@Url.Action("Logout", "Account")">
                 @Html.AntiForgeryToken()

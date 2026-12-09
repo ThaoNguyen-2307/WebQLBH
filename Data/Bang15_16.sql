@@ -21,14 +21,6 @@ END TRY
 BEGIN CATCH PRINT N'Bỏ qua dữ liệu mẫu DonBH: ' + ERROR_MESSAGE() END CATCH
 GO
 
-IF COL_LENGTH('dbo.DonBH', 'TrangThai') IS NULL
-BEGIN
-    ALTER TABLE dbo.DonBH
-    ADD TrangThai NVARCHAR(20) NOT NULL
-        CONSTRAINT DF_DonBH_TrangThai DEFAULT (N'Đang xử lý') WITH VALUES;
-END
-GO
-
 -- CTBH: ghep don ban hang va san pham dang co, don gia lay tu SP
 BEGIN TRY
 	IF NOT EXISTS (SELECT * FROM CTBH)
@@ -93,6 +85,14 @@ CREATE OR ALTER PROC DonBH_Xoa
 AS
 	DELETE DonBH
 	WHERE MaDBH = @MaDBH
+GO
+CREATE OR ALTER PROC DonBH_DanhDauDaXuLy
+	@MaDBH char(9)
+AS
+	-- Don chua co ngay giao = dang xu ly; ghi ngay giao = da xu ly
+	UPDATE DonBH
+	SET NgayGiao = DATEADD(DAY, 3, GETDATE())
+	WHERE MaDBH = @MaDBH AND NgayGiao IS NULL
 GO
 
 -- ===== 16. CTBH (chi tiet ban hang) =====
