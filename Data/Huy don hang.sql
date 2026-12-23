@@ -40,7 +40,22 @@ BEGIN
 END
 GO
 
--- 4. Refresh cac thu tuc SELECT * de EF Core nhan cot NgayHuy moi.
+-- 4. Nhan vien danh dau da xu ly: bo qua don khach da huy.
+-- Thu tuc nay cung co trong Bang15_16.sql va Ho so ca nhan.sql (ban cu, chua kiem tra NgayHuy),
+-- nen luon chay file nay SAU CUNG.
+CREATE OR ALTER PROC dbo.DonBH_DanhDauDaXuLy
+    @MaDBH char(9)
+AS
+BEGIN
+    UPDATE dbo.DonBH
+    SET NgayGiao = DATEADD(DAY, 3, GETDATE())
+    WHERE MaDBH = @MaDBH
+      AND NgayGiao IS NULL
+      AND NgayHuy IS NULL;
+END
+GO
+
+-- 5. Refresh cac thu tuc SELECT * de EF Core nhan cot NgayHuy moi.
 EXEC sys.sp_refreshsqlmodule N'dbo.DonBH_DS';
 EXEC sys.sp_refreshsqlmodule N'dbo.DonBH_CT';
 GO

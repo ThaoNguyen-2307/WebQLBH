@@ -76,6 +76,11 @@ public class DonBHsController : Controller
     {
         var donbh = _context.DonBH_CT(MaDBH);
         if (donbh == null) return NotFound();
+        if (donbh.DaHuy)
+        {
+            TempData["Loi"] = "Đơn hàng này khách đã hủy nên không thể sửa.";
+            return RedirectToAction(nameof(Index));
+        }
         NapDanhSachChon();
         return View(donbh);
     }
@@ -85,6 +90,13 @@ public class DonBHsController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Edit([Bind("MaDBH,NgayDat,NgayGiao,DCGH,MaXP,MaNV,MaKH")] DonBH donbh)
     {
+        // Kiểm tra lại lúc lưu: khách có thể hủy trong khi nhân viên đang mở trang Sửa
+        if (_context.DonBH_CT(donbh.MaDBH)?.DaHuy == true)
+        {
+            TempData["Loi"] = "Đơn hàng này khách đã hủy nên không thể sửa.";
+            return RedirectToAction(nameof(Index));
+        }
+
         try
         {
             ApDungNhanVienLap(donbh, false);
@@ -119,7 +131,12 @@ public class DonBHsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        _context.DonBH_DanhDauDaXuLy(MaDBH);
+        // 0 dòng = khách vừa hủy (hoặc người khác vừa xử lý) đúng lúc nhân viên bấm nút
+        if (_context.DonBH_DanhDauDaXuLy(MaDBH) == 0)
+        {
+            TempData["Loi"] = "Không cập nhật được: đơn vừa được khách hủy hoặc đã được xử lý trước đó.";
+            return RedirectToAction(nameof(Index));
+        }
         TempData["Thanh"] = "Đã cập nhật trạng thái đơn hàng thành công.";
         return RedirectToAction(nameof(Index));
     }

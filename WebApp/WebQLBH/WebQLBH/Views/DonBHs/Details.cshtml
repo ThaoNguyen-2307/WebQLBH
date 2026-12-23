@@ -27,7 +27,7 @@
         <dt>Khách hàng</dt><dd>@(Model.KhachHang?.HoTen ?? "—")</dd>
     </dl>
     <div class="ad-chan">
-        @if (coSua)
+        @if (coSua && !Model.DaHuy)
         {
             <a class="btn" href="@Url.Action("Edit", new { MaDBH = Model.MaDBH })">Sửa</a>
         }

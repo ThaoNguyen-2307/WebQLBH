@@ -7,6 +7,8 @@
 }
 <section class="ft-wrap od-sec">
     <div class="od-top"><h1>Đơn hàng của tôi</h1></div>
+    @if (TempData["HuyOk"] is string hOk) { <div class="od-msg ok">@hOk</div> }
+    @if (TempData["HuyLoi"] is string hLoi) { <div class="od-msg err">@hLoi</div> }
     @if (!Model.Any())
     {
         <div class="ft-none od-none">Bạn chưa có đơn hàng nào.</div>

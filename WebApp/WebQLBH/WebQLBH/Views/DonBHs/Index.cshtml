@@ -72,7 +72,7 @@ else
                             <button type="submit" class="hd-a" onclick="return confirm('Xác nhận đơn hàng này đã giao xong?')">Đã giao xong</button>
                         </form>
                     }
-                    @if (coSua)
+                    @if (coSua && !item.DaHuy)
                     {
                         <a class="hd-a" href="@Url.Action("Edit", new { MaDBH = item.MaDBH })">Sửa</a>
                     }
