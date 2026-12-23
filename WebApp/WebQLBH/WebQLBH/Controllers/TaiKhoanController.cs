@@ -11,7 +11,7 @@ namespace WebQLBH.Controllers
     {
         private readonly AppDbContext _context;
         private readonly ShopData _shop;
-        public TaiKhoanController(AppDbContext context) { _context = context; _shop = new ShopData(context); }
+        public TaiKhoanController(AppDbContext context, ILogger<TaiKhoanController> log) { _context = context; _shop = new ShopData(context, log); }
 
         private IActionResult Back(string? url) =>
             !string.IsNullOrEmpty(url) && Url.IsLocalUrl(url) ? Redirect(url) : RedirectToAction("Index", "Home");
