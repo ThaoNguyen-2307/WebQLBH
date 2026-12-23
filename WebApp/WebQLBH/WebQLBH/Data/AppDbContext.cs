@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using WebQLBH.Models;
@@ -850,7 +850,6 @@ namespace WebQLBH.Data
         public List<DonBH> DonBH_DS()
         {
             var ds = DonBHs.FromSqlRaw("EXEC DonBH_DS").ToList();
-            GanTrangThaiHuy(ds);
             foreach (var item in ds)
             {
                 item.XaPhuong = XaPhuong_CT(item.MaXP);
@@ -860,49 +859,16 @@ namespace WebQLBH.Data
             return ds;
         }
 
-        // ---- Hủy đơn: lưu trong bảng riêng DonBH_Huy (tự tạo nếu chưa có), không sửa bảng DonBH ----
-        private static bool _bangHuyDaCo;
-        private static readonly object _khoaBangHuy = new();
-        private void DamBaoBangHuy()
-        {
-            if (_bangHuyDaCo) return;
-            lock (_khoaBangHuy)
-            {
-                if (_bangHuyDaCo) return;
-                Database.ExecuteSqlRaw(@"IF OBJECT_ID(N'dbo.DonBH_Huy', N'U') IS NULL
-CREATE TABLE dbo.DonBH_Huy (
-    MaDBH   char(9)  NOT NULL CONSTRAINT PK_DonBH_Huy PRIMARY KEY,
-    NgayHuy datetime NOT NULL CONSTRAINT DF_DonBH_Huy_NgayHuy DEFAULT (GETDATE())
-)");
-                _bangHuyDaCo = true;
-            }
-        }
-
-        // Gán ngày hủy (nếu có) cho các đơn trong danh sách
-        public void GanTrangThaiHuy(IEnumerable<DonBH> ds)
-        {
-            var list = ds.ToList();
-            if (list.Count == 0) return;
-            DamBaoBangHuy();
-            var huy = Database.SqlQueryRaw<DonBHHuyRow>("SELECT MaDBH, NgayHuy FROM dbo.DonBH_Huy").ToList()
-                .ToDictionary(x => x.MaDBH.Trim(), x => x.NgayHuy);
-            foreach (var d in list)
-                d.NgayHuy = huy.TryGetValue((d.MaDBH ?? "").Trim(), out var n) ? n : null;
-        }
-
-        // Khách hủy đơn: chỉ hủy được đơn của chính khách và còn đang xử lý (chưa có ngày giao). Trả về số dòng hủy được (0 = không hủy được).
+        // Khách hủy đơn: lưu NgayHuy trực tiếp trong bảng DonBH.
+        // Thủ tục SQL đồng thời kiểm tra đúng chủ đơn và đơn vẫn đang xử lý.
         public int DonBH_Huy(string maDBH, short maKH)
         {
-            DamBaoBangHuy();
             var p = new[]
             {
-                new SqlParameter("@ma", SqlDbType.Char, 9) { Value = (maDBH ?? "").Trim() },
-                new SqlParameter("@kh", SqlDbType.SmallInt) { Value = maKH }
+                new SqlParameter("@MaDBH", SqlDbType.Char, 9) { Value = (maDBH ?? "").Trim() },
+                new SqlParameter("@MaKH", SqlDbType.SmallInt) { Value = maKH }
             };
-            return Database.ExecuteSqlRaw(@"INSERT INTO dbo.DonBH_Huy (MaDBH, NgayHuy)
-SELECT d.MaDBH, GETDATE() FROM dbo.DonBH d
-WHERE d.MaDBH = @ma AND d.MaKH = @kh AND d.NgayGiao IS NULL
-  AND NOT EXISTS (SELECT 1 FROM dbo.DonBH_Huy h WHERE h.MaDBH = d.MaDBH)", p);
+            return Database.ExecuteSqlRaw("EXEC DonBH_KhachHuy @MaDBH, @MaKH", p);
         }
 
         public DonBH? DonBH_CT(string MaDBH)
@@ -914,10 +880,6 @@ WHERE d.MaDBH = @ma AND d.MaKH = @kh AND d.NgayGiao IS NULL
             var obj = DonBHs.FromSqlRaw("EXEC DonBH_CT @MaDBH", p).ToList().FirstOrDefault();
             if (obj != null)
             {
-                DamBaoBangHuy();
-                var h = Database.SqlQueryRaw<DonBHHuyRow>("SELECT MaDBH, NgayHuy FROM dbo.DonBH_Huy WHERE MaDBH = @ma",
-                    new SqlParameter("@ma", SqlDbType.Char, 9) { Value = (obj.MaDBH ?? "").Trim() }).ToList().FirstOrDefault();
-                obj.NgayHuy = h?.NgayHuy;
                 obj.XaPhuong = XaPhuong_CT(obj.MaXP);
                 obj.NhanVien = NhanVien_CT(obj.MaNV);
                 obj.KhachHang = KhachHang_CT(obj.MaKH);
@@ -967,18 +929,11 @@ WHERE d.MaDBH = @ma AND d.MaKH = @kh AND d.NgayGiao IS NULL
 
         public int DonBH_Xoa(string MaDBH)
         {
-            DamBaoBangHuy();
-            // Cùng một giao dịch: nếu xóa đơn thất bại (vướng khóa ngoại) thì dấu "đã hủy" cũng được hoàn lại, không bị mất
-            using var gd = Database.BeginTransaction();
-            Database.ExecuteSqlRaw("DELETE FROM dbo.DonBH_Huy WHERE MaDBH = @ma",
-                new SqlParameter("@ma", SqlDbType.Char, 9) { Value = (MaDBH ?? "").Trim() });
             var p = new[]
             {
                 new SqlParameter("@MaDBH", MaDBH)
             };
-            var kq = Database.ExecuteSqlRaw("EXEC DonBH_Xoa @MaDBH", p);
-            gd.Commit();
-            return kq;
+            return Database.ExecuteSqlRaw("EXEC DonBH_Xoa @MaDBH", p);
         }
         //16.Lap trinh cac ham thao tac tren bang CTBH
         public DbSet<CTBH> CTBHs { get; set; }

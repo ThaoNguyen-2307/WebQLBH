@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using WebQLBH.Data;
@@ -121,7 +121,6 @@ namespace WebQLBH.Services
             var ct = _c.CTBHs.FromSqlRaw("EXEC CTBH_DS").ToList();
             var ds = new List<DonView>();
             var tatCa = _c.DonBHs.FromSqlRaw("EXEC DonBH_DS").ToList();
-            _c.GanTrangThaiHuy(tatCa);
             foreach (var d in tatCa.Where(x => x.MaKH == maKH).OrderByDescending(x => x.NgayDat))
             {
                 var dong = ct.Where(x => x.MaDBH.Trim() == d.MaDBH.Trim()).ToList();

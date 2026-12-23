@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -16,12 +16,9 @@ namespace WebQLBH.Models
         [Display(Name = "Ngày giao")]
         [DataType(DataType.DateTime)]
         public DateTime? NgayGiao { get; set; }
-        // Không phải cột trong CSDL, suy ra từ NgayGiao (ngày giao dự kiến / đã giao):
-        //   0 = chưa có ngày giao        -> Đang xử lý
-        //   1 = ngày giao còn ở tương lai -> Đang vận chuyển (đã xử lý)
-        //   2 = ngày giao đã tới          -> Đã giao
-        //   3 = khách đã hủy đơn (thông tin lấy từ bảng DonBH_Huy)
-        [NotMapped]
+        // Ngày khách hủy đơn, lưu trực tiếp trong bảng DonBH.
+        [Display(Name = "Ngày hủy")]
+        [DataType(DataType.DateTime)]
         public DateTime? NgayHuy { get; set; }
         [NotMapped]
         public bool DaHuy => NgayHuy.HasValue;
