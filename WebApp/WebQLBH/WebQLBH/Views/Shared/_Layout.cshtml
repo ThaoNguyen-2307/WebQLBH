@@ -1,8 +1,8 @@
 @{
     // Khung chung cho mọi trang quản lý. Thông tin người dùng do SessionAuthorize nạp MỚI từ CSDL ở mỗi lần mở trang.
-    var dangNhap = Context.Items["MaNV"] is byte;
-    var quanTri = Context.Items["QuanTri"] is true;
-    var hoTen = Context.Items["HoTen"] as string ?? "";
+    var dangNhap = Context.Session.GetInt32("MaNV").HasValue || Context.Items["MaNV"] is byte;
+    var quanTri = Context.Items["QuanTri"] is true || Context.Session.GetString("VaiTro") == "QuanTri";
+    var hoTen = Context.Items["HoTen"] as string ?? Context.Session.GetString("DisplayName") ?? "";
     var ctrl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
 
     // (controller, tên hiển thị, ghi chú ngắn cho nhân viên)
@@ -25,44 +25,36 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @if (ctrl == "CaNhan")
+    {
+        <link rel="stylesheet" href="~/css/hoso.css" asp-append-version="true" />
+    }
+    <link rel="stylesheet" href="~/css/admin-overrides.css" asp-append-version="true" />
 </head>
-<body class="@(quanTri ? "vt-qt" : "vt-nv")">
+<body class="@(quanTri ? "vt-qt" : "vt-nv") @(ViewData["HideAdminSide"] is bool hideAdminSide && hideAdminSide ? "ad-no-side" : "")">
+    <!-- Thanh quản lý một hàng: dùng chung cho Nhân viên và Quản trị; đổi mật khẩu nằm trong Hồ sơ cá nhân. -->
     <header class="ad-top">
-        <div class="ad-strip">
-            <span class="ad-chao">Chào mừng bạn đến với Fit</span>
-            <div class="ad-auth">
-                @if (dangNhap)
-                {
-                    <a class="ad-me" href="@Url.Action("Index", "CaNhan", new { vai = "nv" })" title="Trang cá nhân">
-                        <img class="ad-ava" src="@Url.Action("Anh", "CaNhan", new { vai = "nv" })" alt="" onerror="this.style.display='none'" />Xin chào, <b>@hoTen</b>
-                    </a>
-                    <a href="@Url.Action("Index", "Home")">Xem cửa hàng</a>
-                    <a href="@Url.Action("Index", "CaNhan", new { vai = "nv" })">Hồ sơ cá nhân</a>
-                    <form method="post" action="@Url.Action("Logout", "Account")">
-                        @Html.AntiForgeryToken()
-                        <button type="submit">Đăng xuất</button>
-                    </form>
-                }
-                else
-                {
-                    <a href="@Url.Action("Index", "Account")">Đăng nhập</a>
-                }
-            </div>
-        </div>
-        <div class="ad-nav">
-            <div class="ad-pill">
-                @if (dangNhap)
-                {
-                    <button type="button" class="ad-menu-btn" id="ad-menu-btn" aria-label="Mở menu">☰</button>
-                }
-                <a class="ad-brand" href="@Url.Action("Index", "Admin")"><img src="~/images/logo.png" alt="" onerror="this.style.display='none'" />Fit · Quản lý</a>
-                <span class="gian"></span>
-                @if (dangNhap)
-                {
-                    <span class="ad-vaitro @(quanTri ? "qt" : "")">@(quanTri ? "Quản trị" : "Nhân viên")</span>
-                }
-            </div>
-        </div>
+        @if (dangNhap)
+        {
+            <button type="button" class="ad-menu-btn" id="ad-menu-btn" aria-label="Mở menu">☰</button>
+        }
+        <a class="ad-brand" href="@Url.Action("Index", "Admin")"><img src="~/images/logo.png" alt="" onerror="this.style.display='none'" />Fit · Quản lý</a>
+        <span class="gian"></span>
+        @if (dangNhap)
+        {
+            <span class="ad-vaitro @(quanTri ? "qt" : "")">@(quanTri ? "Quản trị" : "Nhân viên")</span>
+            <span class="ad-ten">@hoTen</span>
+            <a class="ad-link" href="@Url.Action("Index", "Home")">Xem cửa hàng</a>
+            <a class="ad-link" href="@Url.Action("Index", "CaNhan", new { vai = "nv" })">Hồ sơ cá nhân</a>
+            <form method="post" action="@Url.Action("Logout", "Account")">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="ad-link">Đăng xuất</button>
+            </form>
+        }
+        else
+        {
+            <a class="ad-link" href="@Url.Action("Index", "Account")">Đăng nhập</a>
+        }
     </header>
 
     <div class="ad-khung" style="@(dangNhap ? "" : "grid-template-columns:1fr")">

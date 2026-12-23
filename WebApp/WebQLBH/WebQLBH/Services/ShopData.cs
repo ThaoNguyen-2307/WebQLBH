@@ -63,7 +63,9 @@ namespace WebQLBH.Services
         }
 
         // Tạo đơn bán hàng + chi tiết trong 1 transaction. Giá lấy từ CSDL, không tin giá từ trình duyệt.
-        public (bool Ok, string Msg) DatHang(short maKH, string dcgh, string maXP, List<(string Id, int Qty)> items)
+        public static readonly string[] PhuongThucThanhToan = { "Tiền mặt", "Visa", "Thẻ ghi nợ/tín dụng", "MoMo" };
+
+        public (bool Ok, string Msg) DatHang(short maKH, string dcgh, string maXP, List<(string Id, int Qty)> items, string dienThoai, string thanhToan)
         {
             if (items.Count == 0) return (false, "Giỏ hàng đang trống.");
             var nv = _c.NhanVien_DS().FirstOrDefault();
@@ -74,6 +76,9 @@ namespace WebQLBH.Services
                 _c.DonBH_Them(new DonBH { NgayDat = DateTime.Now, DCGH = dcgh, MaXP = maXP, MaNV = nv.MaNV, MaKH = maKH });
                 var don = _c.DonBHs.FromSqlRaw("EXEC DonBH_DS").ToList()
                     .Where(d => d.MaKH == maKH).OrderByDescending(d => d.NgayDat).ThenByDescending(d => d.MaDBH).First();
+                // ghi số điện thoại nhận hàng và phương thức thanh toán của đơn (thủ tục riêng, không đổi DonBH_Them của trang quản lý)
+                _c.Database.ExecuteSqlRaw("EXEC DonBH_GhiThanhToan @MaDBH, @DienThoai, @PT",
+                    new SqlParameter("@MaDBH", don.MaDBH), new SqlParameter("@DienThoai", dienThoai), new SqlParameter("@PT", thanhToan));
                 foreach (var (id, qty) in items)
                 {
                     var sp = _c.SP_CT(id);
@@ -98,11 +103,26 @@ namespace WebQLBH.Services
             return d;
         }
 
+        // Khách hủy đơn của mình (chỉ khi đơn còn đang xử lý)
+        public (bool Ok, string Msg) HuyDon(short maKH, string maDBH)
+        {
+            maDBH = (maDBH ?? "").Trim();
+            var don = string.IsNullOrEmpty(maDBH) ? null : _c.DonBH_CT(maDBH);
+            if (don == null || don.MaKH != maKH) return (false, "Không tìm thấy đơn hàng.");
+            if (don.DaHuy) return (false, "Đơn hàng này đã được hủy trước đó.");
+            if (don.GiaiDoan != 0) return (false, "Đơn hàng đã được cửa hàng xử lý nên không thể hủy. Vui lòng liên hệ cửa hàng.");
+            return _c.DonBH_Huy(maDBH, maKH) > 0
+                ? (true, "Đã hủy đơn hàng " + maDBH + ".")
+                : (false, "Không hủy được đơn hàng. Có thể cửa hàng vừa xử lý đơn này.");
+        }
+
         public List<DonView> DonCuaToi(short maKH)
         {
             var ct = _c.CTBHs.FromSqlRaw("EXEC CTBH_DS").ToList();
             var ds = new List<DonView>();
-            foreach (var d in _c.DonBHs.FromSqlRaw("EXEC DonBH_DS").ToList().Where(x => x.MaKH == maKH).OrderByDescending(x => x.NgayDat))
+            var tatCa = _c.DonBHs.FromSqlRaw("EXEC DonBH_DS").ToList();
+            _c.GanTrangThaiHuy(tatCa);
+            foreach (var d in tatCa.Where(x => x.MaKH == maKH).OrderByDescending(x => x.NgayDat))
             {
                 var dong = ct.Where(x => x.MaDBH.Trim() == d.MaDBH.Trim()).ToList();
                 foreach (var l in dong) l.SP = _c.SP_CT(l.MaSP.Trim());

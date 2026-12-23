@@ -3,25 +3,26 @@
     Layout = "_ShopLayout";
     ViewData["Title"] = "Cửa hàng";
     ViewData["TuKhoa"] = Model.TuKhoa;
-    string U(byte? nhom, short? loai, string? gia, string? sx, int trang = 1) =>
-        Url.Action("CuaHang", "Home", new { q = Model.TuKhoa, nhom, loai, gia, sapxep = sx, trang })!;
+    // giuTim = false: bấm sang nhóm/loại khác thì bỏ từ khóa tìm kiếm, để danh sách của nhóm đó hiện bình thường
+    string U(byte? nhom, short? loai, string? gia, string? sx, int trang = 1, bool giuTim = true) =>
+        Url.Action("CuaHang", "Home", new { q = giuTim ? Model.TuKhoa : null, nhom, loai, gia, sapxep = sx, trang })!;
     var nhoms = Model.DanhMuc.Where(l => l.NhomSP != null).GroupBy(l => l.MaNSP)
         .Select(g => new { Ma = g.Key, Ten = g.First().NhomSP!.TenNSP, Loai = g.ToList() }).ToList();
     var gias = new[] { ("duoi500", "Dưới 500.000 ₫"), ("500-2tr", "500K – 2 triệu"), ("2-10tr", "2 – 10 triệu"), ("tren10tr", "Trên 10 triệu") };
 }
-<section class="ft-wrap ft-shop">
+<section class="ft-wrap ft-shop" id="shopAjax">
     <aside class="ft-filter">
         <h6>Nhóm sản phẩm</h6>
-        <a class="@(!Model.MaNSP.HasValue && !Model.MaLSP.HasValue ? "on" : "")" href="@U(null, null, Model.Gia, Model.SapXep)">Tất cả</a>
+        <a class="@(!Model.MaNSP.HasValue && !Model.MaLSP.HasValue ? "on" : "")" href="@U(null, null, Model.Gia, Model.SapXep, 1, false)">Tất cả</a>
         @foreach (var n in nhoms)
         {
             var mo = Model.MaNSP == n.Ma || (Model.MaLSP.HasValue && n.Loai.Any(l => l.MaLSP == Model.MaLSP));
-            <a class="@(mo && !Model.MaLSP.HasValue ? "on" : "")" href="@U(n.Ma, null, Model.Gia, Model.SapXep)">@n.Ten</a>
+            <a class="@(mo && !Model.MaLSP.HasValue ? "on" : "")" href="@U(n.Ma, null, Model.Gia, Model.SapXep, 1, false)">@n.Ten</a>
             if (mo)
             {
                 foreach (var l in n.Loai)
                 {
-                    <a class="sub @(Model.MaLSP == l.MaLSP ? "on" : "")" href="@U(null, l.MaLSP, Model.Gia, Model.SapXep)">@l.TenLSP</a>
+                    <a class="sub @(Model.MaLSP == l.MaLSP ? "on" : "")" href="@U(null, l.MaLSP, Model.Gia, Model.SapXep, 1, false)">@l.TenLSP</a>
                 }
             }
         }

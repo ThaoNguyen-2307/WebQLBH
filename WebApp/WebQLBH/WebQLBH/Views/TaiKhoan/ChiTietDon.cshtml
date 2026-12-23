@@ -9,12 +9,15 @@
 }
 <section class="ft-wrap od-sec">
     <div class="od-top"><h1>Chi tiết đơn @d.MaDBH.Trim()</h1><a asp-action="DonHang">← Đơn hàng của tôi</a></div>
+    @if (TempData["HuyOk"] is string hOk) { <div class="od-msg ok">@hOk</div> }
+    @if (TempData["HuyLoi"] is string hLoi) { <div class="od-msg err">@hLoi</div> }
     <div class="od-det">
         <div class="od-info">
             <div><span>Mã đơn</span><b>@d.MaDBH.Trim()</b></div>
             <div><span>Đặt lúc</span><b>@d.NgayDat.ToString("HH:mm dd/MM/yyyy")</b></div>
             <div><span>Ngày giao</span><b>@(d.NgayGiao.HasValue ? d.NgayGiao.Value.ToString("dd/MM/yyyy") : "Chưa có lịch giao")</b></div>
             <div><span>Trạng thái đơn hàng</span><b>@(string.IsNullOrWhiteSpace(d.TrangThai) ? "Đang xử lý" : d.TrangThai)</b></div>
+            @if (d.DaHuy) { <div><span>Hủy lúc</span><b>@d.NgayHuy!.Value.ToString("HH:mm dd/MM/yyyy")</b></div> }
             <div class="rong"><span>Giao đến</span><b>@diaChi</b></div>
         </div>
         <div class="od-lines">
@@ -32,5 +35,16 @@
             <div><span>Phí vận chuyển</span><b>Miễn phí</b></div>
             <div class="big"><span>Tổng cộng</span><b>@Model.Tong.ToString("N0", vn) ₫</b></div>
         </div>
+        @if (d.GiaiDoan == 0)
+        {
+            <form asp-controller="TaiKhoan" asp-action="HuyDon" asp-route-id="@d.MaDBH.Trim()" method="post" class="od-cancel"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn @d.MaDBH.Trim()? Thao tác này không thể hoàn tác.')">
+                <button type="submit" class="od-cancel-btn">Hủy đơn hàng</button>
+            </form>
+        }
+        else if (d.GiaiDoan is 1 or 2)
+        {
+            <div class="od-hint">Đơn hàng đã được cửa hàng xử lý nên không thể hủy. Cần hỗ trợ, vui lòng liên hệ cửa hàng.</div>
+        }
     </div>
 </section>

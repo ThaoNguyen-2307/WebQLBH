@@ -90,12 +90,12 @@ public class TinhsController : Controller
     {
         try
         {
-            _context.Tinh_Xoa(MaTinh);
+            _context.Tinh_Xoa(MaTinh); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("Tinh");
         }
         catch (Exception ex)
         {
             // Thuong gap khi dong du lieu dang duoc bang khac tham chieu (khoa ngoai)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

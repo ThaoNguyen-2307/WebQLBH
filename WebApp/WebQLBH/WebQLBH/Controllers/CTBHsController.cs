@@ -104,12 +104,12 @@ public class CTBHsController : Controller
     {
         try
         {
-            _context.CTBH_Xoa(MaDBH, MaSP);
+            _context.CTBH_Xoa(MaDBH, MaSP); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("CTBH");
         }
         catch (Exception ex)
         {
             // Thuong gap khi dong du lieu dang duoc bang khac tham chieu (khoa ngoai)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

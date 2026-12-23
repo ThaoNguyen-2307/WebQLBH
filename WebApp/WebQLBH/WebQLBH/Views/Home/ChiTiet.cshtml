@@ -25,7 +25,8 @@
         </ul>
         <div class="ft-buy">
             <div class="ft-qty big"><button type="button" data-step="-1">−</button><input id="ftQty" value="1" /><button type="button" data-step="1">+</button></div>
-            <button type="button" class="ft-btn" data-add data-useqty="1" data-id="@Model.MaSP?.Trim()" data-name="@Model.TenSanPham" data-price="@((long)Model.DonGia)" data-img="@img">Thêm vào giỏ</button>
+            <button type="button" class="ft-btn alt" data-add data-useqty="1" data-id="@Model.MaSP?.Trim()" data-name="@Model.TenSanPham" data-price="@((long)Model.DonGia)" data-img="@img">Thêm vào giỏ</button>
+            <button type="button" class="ft-btn" data-buynow data-id="@Model.MaSP?.Trim()" data-name="@Model.TenSanPham" data-price="@((long)Model.DonGia)" data-img="@img">Mua ngay</button>
         </div>
     </div>
 </section>

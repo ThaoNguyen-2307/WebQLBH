@@ -148,8 +148,8 @@ namespace WebQLBH.Controllers
         {
             if (id != null)
             {
-                try { _context.LoaiSP_Xoa(id.Value); }
-                catch (Exception ex) { TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message); }
+                try { _context.LoaiSP_Xoa(id.Value); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("LoaiSP"); }
+                catch (Exception ex) { TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex); }
             }
 
             return RedirectToAction(nameof(Index));

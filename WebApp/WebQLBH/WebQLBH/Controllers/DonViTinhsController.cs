@@ -133,8 +133,8 @@ namespace WebQLBH.Controllers
         {
             if (madvt != null)
             {
-                try { _context.DonViTinh_Xoa(madvt); }
-                catch (Exception ex) { TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message); }
+                try { _context.DonViTinh_Xoa(madvt); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("DonViTinh"); }
+                catch (Exception ex) { TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex); }
             }
             return RedirectToAction(nameof(Index));
         }

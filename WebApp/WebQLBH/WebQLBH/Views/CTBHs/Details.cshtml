@@ -1,13 +1,13 @@
 ﻿@model WebQLBH.Models.CTBH
 @{
-    ViewData["Title"] = "Chi tiết chi tiết đơn bán";
+    ViewData["Title"] = "Chi tiết đơn bán";
     var qt = Context.Items["QuanTri"] is true;
     var coThem = qt || true;
     var coSua = qt || true;
     var coXoa = qt;
 }
 <div class="ad-dau">
-    <h1>Chi tiết chi tiết đơn bán</h1>
+    <h1>Chi tiết đơn bán</h1>
 </div>
 <div class="ad-the" style="max-width:760px">
     <dl class="ad-ct">

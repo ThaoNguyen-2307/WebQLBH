@@ -103,12 +103,12 @@ public class NhaCCsController : Controller
     {
         try
         {
-            _context.NhaCC_Xoa(MaNCC);
+            _context.NhaCC_Xoa(MaNCC); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("NhaCC");
         }
         catch (Exception ex)
         {
             // Thuong gap khi dong du lieu dang duoc bang khac tham chieu (khoa ngoai)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

@@ -51,7 +51,7 @@ else
                 <td>@(item.MaDBH)</td>
                 <td>@(string.Format("{0:dd/MM/yyyy HH:mm}", item.NgayDat))</td>
                 <td>@(string.Format("{0:dd/MM/yyyy HH:mm}", item.NgayGiao))</td>
-                <td>@(string.IsNullOrWhiteSpace(item.TrangThai) ? "Đang xử lý" : item.TrangThai)</td>
+                <td style="@(item.DaHuy ? "color:#b3261e;font-weight:700" : "")">@(string.IsNullOrWhiteSpace(item.TrangThai) ? "Đang xử lý" : item.TrangThai)</td>
                 <td>@(item.DCGH)</td>
                 <td>@(item.XaPhuong?.TenXP)</td>
                 <td>@(item.NhanVien?.HoTen)</td>

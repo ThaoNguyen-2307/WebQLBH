@@ -1,0 +1,130 @@
+/* Thanh đầu trang gọn hơn, gần với kích thước giao diện cũ. */
+:root { --ad-h: 60px; }
+
+.ad-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--ad-h);
+    min-height: var(--ad-h);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--the, #fffdf5);   /* trắng kem như giao diện cũ (không dùng màu nền trang) */
+    border-bottom: 1px solid var(--vien, #d6e4ef);
+    box-shadow: 0 4px 18px rgba(47, 106, 156, .08);
+}
+
+.ad-top .gian { flex: 1; min-width: 8px; }
+
+.ad-top .ad-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.ad-top .ad-brand img {
+    height: 30px;
+    width: auto;
+}
+
+.ad-top .ad-ten {
+    color: var(--phu, #5f7890);
+    white-space: nowrap;
+}
+
+/* "Xem cửa hàng", "Hồ sơ cá nhân" (thẻ <a>) và "Đăng xuất" (nút <button>) dùng chung một kiểu chữ.
+   Lưu ý: "font: inherit" phải đặt TRƯỚC font-weight, nếu không sẽ làm mất chữ đậm. */
+.ad-top a.ad-link,
+.ad-top button.ad-link {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    color: var(--deep, #2f6a9c);
+    white-space: nowrap;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.ad-top a.ad-link:hover,
+.ad-top button.ad-link:hover {
+    background: var(--lightest, #e3f1fb);
+}
+
+.ad-top form { margin: 0; }
+.ad-top .ad-vaitro { flex: 0 0 auto; }
+
+/* Ẩn thanh cuộn nhưng giữ khả năng cuộn menu bằng chuột/trackpad. */
+.ad-side {
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.ad-side::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+@media (max-width: 860px) {
+    .ad-top {
+        height: var(--ad-h);
+        min-height: var(--ad-h);
+        padding: 0 14px;
+        gap: 10px;
+        flex-wrap: nowrap;
+    }
+    .ad-top .gian { flex: 1 1 8px; }
+    .ad-top .ad-ten { display: none; }
+}
+
+
+/* Khi mở tab Đổi mật khẩu trong Hồ sơ cá nhân: ẩn menu quản lý lớn bên trái,
+   giữ nguyên thanh đầu trang và menu nhỏ trong thẻ Hồ sơ cá nhân. */
+.ad-no-side .ad-side {
+    display: none !important;
+}
+.ad-no-side .ad-khung {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Trang Hồ sơ cá nhân của nhân viên / quản trị: bố cục và màu giống trang khách hàng. */
+.ad-no-side {
+    --r: 28px;
+    background: #fffbee;
+}
+.ad-no-side .ad-main {
+    padding: 30px 0 60px;
+}
+.ad-no-side .ad-main .pf {
+    margin-top: 0;
+}
+.ad-no-side .pf-menu a {
+    color: var(--ink, #24425c);   /* chữ menu cá nhân tối màu như trang khách */
+}
+
+/* Ô sửa đơn giá: luôn hiện giá ban đầu để người sửa biết mức cũ */
+.ad-gia-goc { margin-top: 6px; font-size: 13px; color: #6b8299; }
+.ad-gia-goc b { color: var(--deep, #2f6a9c); }
+.ad-gia-lai { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--deep, #2f6a9c); cursor: pointer; }
+.ad-gia-lai:hover { text-decoration: underline; }
+
+/* Ẩn thanh cuộn của cả trang (nhân viên, quản trị), vẫn cuộn được bình thường */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { display: none; }
+
+/* Bảng quản trị gọn hơn để không bị tràn ngang (mất nút Xóa): giữ nút thao tác trên 1 hàng, thu gọn khoảng cách và cho tiêu đề cột xuống dòng */
+.ad-bang { font-size: 13.5px; }
+.ad-bang th, .ad-bang td { padding-left: 8px; padding-right: 8px; }
+.ad-bang th { white-space: normal; }
+.ad-bang td.hd { white-space: nowrap; }
+.ad-bang td.hd a, .ad-bang td.hd button { margin-left: 0; margin-right: 6px; }

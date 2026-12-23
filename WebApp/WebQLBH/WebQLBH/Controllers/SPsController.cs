@@ -140,9 +140,9 @@ namespace WebQLBH.Controllers
                 try
                 {
                     _context.SP.Remove(sanPham);
-                    await _context.SaveChangesAsync();
+                    await _context.SaveChangesAsync(); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("SP");
                 }
-                catch (Exception ex) { TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message); }
+                catch (Exception ex) { TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex); }
             }
             return RedirectToAction(nameof(Index));
         }

@@ -107,6 +107,12 @@ public class DonBHsController : Controller
         var donbh = _context.DonBH_CT(MaDBH);
         if (donbh == null) return NotFound();
 
+        if (donbh.DaHuy)
+        {
+            TempData["Loi"] = "Đơn hàng này khách đã hủy nên không thể xử lý.";
+            return RedirectToAction(nameof(Index));
+        }
+
         if (donbh.NgayGiao.HasValue)
         {
             TempData["Loi"] = "Đơn hàng này đã được xử lý trước đó.";
@@ -125,6 +131,12 @@ public class DonBHsController : Controller
     {
         var donbh = _context.DonBH_CT(MaDBH);
         if (donbh == null) return NotFound();
+
+        if (donbh.DaHuy)
+        {
+            TempData["Loi"] = "Đơn hàng này khách đã hủy nên không thể đánh dấu đã giao.";
+            return RedirectToAction(nameof(Index));
+        }
 
         if (donbh.GiaiDoan != 1)
         {
@@ -154,12 +166,12 @@ public class DonBHsController : Controller
     {
         try
         {
-            _context.DonBH_Xoa(MaDBH);
+            _context.DonBH_Xoa(MaDBH); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("DonBH");
         }
         catch (Exception ex)
         {
             // Thuong gap khi don hang da co chi tiet (bang CTBH tham chieu den)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

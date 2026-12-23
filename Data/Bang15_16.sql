@@ -20,7 +20,6 @@ BEGIN TRY
 END TRY
 BEGIN CATCH PRINT N'Bỏ qua dữ liệu mẫu DonBH: ' + ERROR_MESSAGE() END CATCH
 GO
-
 -- CTBH: ghep don ban hang va san pham dang co, don gia lay tu SP
 BEGIN TRY
 	IF NOT EXISTS (SELECT * FROM CTBH)
@@ -86,14 +85,6 @@ AS
 	DELETE DonBH
 	WHERE MaDBH = @MaDBH
 GO
-CREATE OR ALTER PROC DonBH_DanhDauDaXuLy
-	@MaDBH char(9)
-AS
-	-- Don chua co ngay giao = dang xu ly; ghi ngay giao = da xu ly
-	UPDATE DonBH
-	SET NgayGiao = DATEADD(DAY, 3, GETDATE())
-	WHERE MaDBH = @MaDBH AND NgayGiao IS NULL
-GO
 
 -- ===== 16. CTBH (chi tiet ban hang) =====
 -- Khoa chinh gom 2 cot (MaDBH, MaSP)
@@ -148,3 +139,17 @@ AS
 	DELETE CTBH
 	WHERE MaDBH = @MaDBH AND MaSP = @MaSP
 GO
+
+-- Thu tuc moi: danh dau don da xu ly bang NgayGiao
+CREATE OR ALTER PROC DonBH_DanhDauDaXuLy
+	@MaDBH char(9)
+AS
+	UPDATE DonBH
+	SET NgayGiao = DATEADD(DAY, 3, GETDATE())
+	WHERE MaDBH = @MaDBH AND NgayGiao IS NULL
+GO
+-- Kiem tra: khong con cot TrangThai (ket qua phai la NULL)
+SELECT COL_LENGTH('dbo.DonBH', 'TrangThai') AS CotTrangThai;
+SELECT MaDBH, NgayDat, NgayGiao,
+       CASE WHEN NgayGiao IS NULL THEN N'Dang xu ly' ELSE N'Da xu ly' END AS TrangThai
+FROM DonBH ORDER BY NgayDat DESC;

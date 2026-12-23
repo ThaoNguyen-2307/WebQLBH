@@ -75,7 +75,7 @@ public class KhachHangsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [SessionAuthorize(QuanTri = true)]
-    public IActionResult Edit([Bind("MaKH,HoKH,TenKH,DienThoai,Email,DiaChi,MaXP,TenDN,MatKhau")] KhachHang khachhang)
+    public IActionResult Edit([Bind("MaKH,HoKH,TenKH,DienThoai,Email,DiaChi,MaXP,TenDN")] KhachHang khachhang)
     {
         try
         {
@@ -107,12 +107,12 @@ public class KhachHangsController : Controller
     {
         try
         {
-            _context.KhachHang_Xoa(MaKH);
+            _context.KhachHang_Xoa(MaKH); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("KhachHang");
         }
         catch (Exception ex)
         {
             // Thuong gap khi dong du lieu dang duoc bang khac tham chieu (khoa ngoai)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

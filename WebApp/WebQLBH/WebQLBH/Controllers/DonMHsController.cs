@@ -115,12 +115,12 @@ public class DonMHsController : Controller
     {
         try
         {
-            _context.DonMH_Xoa(MaDMH);
+            _context.DonMH_Xoa(MaDMH); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("DonMH");
         }
         catch (Exception ex)
         {
             // Thuong gap khi dong du lieu dang duoc bang khac tham chieu (khoa ngoai)
-            TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message);
+            TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex);
         }
         return RedirectToAction(nameof(Index));
     }

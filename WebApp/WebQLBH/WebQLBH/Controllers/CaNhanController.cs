@@ -44,6 +44,15 @@ namespace WebQLBH.Controllers
             muc = muc is "mat-khau" or "don-mua" ? muc : "ho-so";
             if (loai == "nv" && muc == "don-mua") muc = "ho-so";   // nhân viên không có lịch sử mua hàng
 
+            if (loai == "nv")
+            {
+                // Trang này dùng khung quản lý, nên nạp thông tin như SessionAuthorize đã làm ở các trang quản lý khác
+                var p = _context.NhanVien_PhienLamViec((byte)ma);
+                if (p == null) return RedirectToAction("Index", "Account");
+                HttpContext.Items["MaNV"] = p.MaNV; HttpContext.Items["HoTen"] = p.HoTen; HttpContext.Items["QuanTri"] = p.LaQuanTri;
+                Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+            }
+
             var vm = new HoSoViewModel
             {
                 Loai = loai, Muc = muc, Tab = tab ?? "tat-ca",
@@ -61,8 +70,8 @@ namespace WebQLBH.Controllers
                 if (muc == "don-mua")
                 {
                     var all = _shop.DonCuaToi((short)ma);
-                    vm.Dem = new[] { all.Count, all.Count(d => d.Don.GiaiDoan == 0), all.Count(d => d.Don.GiaiDoan == 1), all.Count(d => d.Don.GiaiDoan == 2) };
-                    int? gd = vm.Tab switch { "dang-xu-ly" => 0, "van-chuyen" => 1, "da-giao" => 2, _ => null };
+                    vm.Dem = new[] { all.Count, all.Count(d => d.Don.GiaiDoan == 0), all.Count(d => d.Don.GiaiDoan == 1), all.Count(d => d.Don.GiaiDoan == 2), all.Count(d => d.Don.GiaiDoan == 3) };
+                    int? gd = vm.Tab switch { "dang-xu-ly" => 0, "van-chuyen" => 1, "da-giao" => 2, "da-huy" => 3, _ => null };
                     vm.Don = gd == null ? all : all.Where(d => d.Don.GiaiDoan == gd).ToList();
                 }
             }
@@ -112,6 +121,7 @@ namespace WebQLBH.Controllers
                 HttpContext.Session.SetString("TenKH", ten);
                 HttpContext.Session.SetString("DiaChi", diaChi!);
                 HttpContext.Session.SetString("MaXP", maXP.Trim());
+                HttpContext.Session.SetString("DienThoai", k.DienThoai ?? "");
             }
             else
             {

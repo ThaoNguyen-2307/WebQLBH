@@ -143,8 +143,8 @@ namespace WebQLBH.Controllers
         [SessionAuthorize(QuanTri = true)]
         public IActionResult DeleteConfirmed(byte id)
         {
-            try { _context.NhomSP_Xoa(id); }
-            catch (Exception ex) { TempData["Loi"] = "Không xóa được: " + (ex.InnerException?.Message ?? ex.Message); }
+            try { _context.NhomSP_Xoa(id); TempData["Thanh"] = WebQLBH.Services.LoiXoa.DaXoa("NhomSP"); }
+            catch (Exception ex) { TempData["Loi"] = WebQLBH.Services.LoiXoa.ThongBao(ex); }
             return RedirectToAction(nameof(Index));
         }
     }

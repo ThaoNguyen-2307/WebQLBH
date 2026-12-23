@@ -22,7 +22,7 @@ namespace WebQLBH.Models
         public string? DiaChi { get; set; }
         public string? PhongBan { get; set; }
         public List<DonView> Don { get; set; } = new();
-        public int[] Dem { get; set; } = new int[4];      // [0] tất cả, [1] đang xử lý, [2] vận chuyển, [3] đã giao
+        public int[] Dem { get; set; } = new int[5];      // [0] tất cả, [1] đang xử lý, [2] vận chuyển, [3] đã giao, [4] đã hủy
         public string HoTen => (Ho + " " + Ten).Trim();
     }
 }

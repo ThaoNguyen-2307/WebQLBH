@@ -6,6 +6,28 @@
 
     var yeuCau = 0;   // số thứ tự yêu cầu mới nhất, bỏ qua kết quả của yêu cầu cũ
 
+    // ---- nhớ trạng thái danh sách (chữ trong ô tìm + vị trí cuộn) để quay lại từ Chi tiết / Sửa không bị reset ----
+    var KHOA_NHO = 'ad_trang_thai_ds';
+    function khoaDs(p) { var m = /^\/([^\/?#]+)(?:\/index)?\/?$/i.exec(p); return m ? m[1].toLowerCase() : null; }   // /SPs hoặc /SPs/Index -> "sps"
+    function nhomTrang(p) { var m = /^\/([^\/?#]+)/.exec(p); return m ? m[1].toLowerCase() : null; }              // /SPs/Edit/3 -> "sps"
+    function docNho() { try { return JSON.parse(sessionStorage.getItem(KHOA_NHO) || '{}'); } catch (_) { return {}; } }
+    function ghiNho(s) { try { sessionStorage.setItem(KHOA_NHO, JSON.stringify(s)); } catch (_) { } }
+    function luuDs() {
+        var k = khoaDs(location.pathname), t = document.getElementById('ad-tim');
+        if (!k || !t) return;
+        var s = docNho(); s[k] = { q: t.value, y: window.scrollY }; ghiNho(s);
+    }
+    // tuTrang = đường dẫn trang vừa rời đi. Chỉ khôi phục khi quay về từ chính nhóm đó (Chi tiết, Sửa, Thêm, Xóa) hoặc bấm Back.
+    function khoiPhucDs(tuTrang, opt) {
+        var k = khoaDs(location.pathname), t = document.getElementById('ad-tim');
+        if (!k || !t) return;
+        var s = docNho();
+        if (opt.fresh || (!opt.popstate && nhomTrang(tuTrang) !== k)) { delete s[k]; ghiNho(s); return; }   // bấm từ menu trái: danh sách mới tinh
+        var st = s[k]; if (!st) return;
+        if (st.q) { t.value = st.q; t.dispatchEvent(new Event('input', { bubbles: true })); }
+        window.scrollTo(0, st.y || 0);
+    }
+
     // ---- ô tìm kiếm trên danh sách (gắn ở document nên vẫn chạy sau khi đổi nội dung) ----
     document.addEventListener('input', function (e) {
         if (!e.target || e.target.id !== 'ad-tim') return;
@@ -16,6 +38,7 @@
             tr.style.display = hien ? '' : 'none';
             if (hien) thay++;
         });
+        luuDs();
         var kq = document.getElementById('ad-khong-thay');
         if (kq) kq.style.display = thay === 0 ? '' : 'none';
     });
@@ -35,7 +58,7 @@
         if (u.origin !== location.origin) return;
         if (u.pathname === location.pathname && u.search === location.search && u.hash) return;   // neo trong cùng trang
         e.preventDefault();
-        di(u.href, {});
+        di(u.href, { fresh: !!a.closest('.ad-side') });
     });
 
     // ---- gửi biểu mẫu (Thêm, Sửa, Xóa, Tìm...) ----
@@ -63,7 +86,8 @@
     function chuyenTrangDayDu(url) { location.href = url; }
 
     function di(url, opt) {
-        var toi = ++yeuCau;
+        var toi = ++yeuCau, tuTrang = location.pathname;
+        luuDs();   // lưu ô tìm + vị trí cuộn của danh sách trước khi rời đi
         document.body.classList.add('dang-tai');
         if (!opt.popstate) {
             try { history.replaceState({ y: window.scrollY }, '', location.href); } catch (_) { }
@@ -103,6 +127,7 @@
                     } catch (_) { }
                 }
                 window.scrollTo(0, opt.popstate ? (opt.y || 0) : 0);
+                khoiPhucDs(tuTrang, opt);
                 main.setAttribute('tabindex', '-1');
                 main.focus({ preventScroll: true });
                 document.body.classList.remove('dang-tai', 'mo-menu');

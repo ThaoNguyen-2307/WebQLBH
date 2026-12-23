@@ -28,6 +28,7 @@ namespace WebQLBH.Controllers
             HttpContext.Session.SetString("TenKH", kh.TenKH.Trim());
             HttpContext.Session.SetString("DiaChi", kh.DiaChi?.Trim() ?? "");
             HttpContext.Session.SetString("MaXP", kh.MaXP?.Trim() ?? "");
+            HttpContext.Session.SetString("DienThoai", kh.DienThoai?.Trim() ?? "");
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -85,13 +86,19 @@ namespace WebQLBH.Controllers
             Json(_shop.XaPhuongTheoTinh(tinh ?? "").Select(x => new { ma = x.Ma, ten = x.Ten }));
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult DatHang(string dcgh, string maXP, string items)
+        public IActionResult DatHang(string dcgh, string maXP, string items, string? dienThoai, string? thanhToan)
         {
             var maKH = HttpContext.Session.GetInt32("MaKH");
             if (maKH == null) return Json(new { ok = false, msg = "Bạn cần đăng nhập để đặt hàng." });
             dcgh = (dcgh ?? "").Trim();
             if (dcgh == "" || dcgh.Length > 50) return Json(new { ok = false, msg = "Địa chỉ giao hàng bắt buộc và tối đa 50 ký tự." });
             if (string.IsNullOrWhiteSpace(maXP) || !_shop.XaPhuongHopLe(maXP)) return Json(new { ok = false, msg = "Vui lòng chọn Xã/Phường." });
+
+            dienThoai = (dienThoai ?? "").Trim();
+            if (dienThoai.Length < 9 || dienThoai.Length > 11 || !dienThoai.All(char.IsDigit))
+                return Json(new { ok = false, msg = "Số điện thoại nhận hàng gồm 9 đến 11 chữ số." });
+            if (!ShopData.PhuongThucThanhToan.Contains(thanhToan ?? ""))
+                return Json(new { ok = false, msg = "Vui lòng chọn phương thức thanh toán." });
 
             var ds = new List<(string, int)>();
             try
@@ -101,7 +108,7 @@ namespace WebQLBH.Controllers
             }
             catch { return Json(new { ok = false, msg = "Dữ liệu giỏ hàng không hợp lệ." }); }
 
-            var (ok, msg) = _shop.DatHang((short)maKH.Value, dcgh, maXP.Trim(), ds);
+            var (ok, msg) = _shop.DatHang((short)maKH.Value, dcgh, maXP.Trim(), ds, dienThoai, thanhToan!);
             return Json(new { ok, msg });
         }
 
@@ -120,6 +127,18 @@ namespace WebQLBH.Controllers
             var don = string.IsNullOrWhiteSpace(id) ? null : _shop.ChiTietDon((short)maKH.Value, id);
             if (don == null) return RedirectToAction(nameof(DonHang));
             return View(don);
+        }
+
+        // Khách hủy đơn (chỉ đơn của mình và còn đang xử lý)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult HuyDon(string? id)
+        {
+            var maKH = HttpContext.Session.GetInt32("MaKH");
+            if (maKH == null) { TempData["AuthTab"] = "login"; TempData["AuthError"] = "Vui lòng đăng nhập để hủy đơn hàng."; return RedirectToAction("Index", "Home"); }
+            var (ok, msg) = _shop.HuyDon((short)maKH.Value, id ?? "");
+            TempData[ok ? "HuyOk" : "HuyLoi"] = msg;
+            return RedirectToAction(nameof(ChiTietDon), new { id });
         }
     }
 }

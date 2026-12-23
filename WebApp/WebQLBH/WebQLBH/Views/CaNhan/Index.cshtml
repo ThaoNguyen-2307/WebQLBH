@@ -1,12 +1,15 @@
 @using System.Globalization
 @model WebQLBH.Models.HoSoViewModel
 @{
-    Layout = "_ShopLayout";
+    // Nhân viên / quản trị dùng khung quản lý; khách hàng dùng khung cửa hàng.
+    Layout = Model.Loai == "nv" ? "_Layout" : "_ShopLayout";
+    // Hồ sơ cá nhân của nhân viên / quản trị: ẩn menu quản lý bên trái ở mọi tab (Hồ sơ, Đổi mật khẩu), giao diện giống trang khách.
+    ViewData["HideAdminSide"] = Model.Loai == "nv";
     ViewData["Title"] = "Trang cá nhân";
     var vn = CultureInfo.GetCultureInfo("vi-VN");
     var anh = Url.Action("Anh", "CaNhan", new { vai = Model.Loai, v = Model.AnhV });
     var chuCai = string.IsNullOrEmpty(Model.Ten) ? "?" : Model.Ten.Substring(0, 1).ToUpper();
-    var tabs = new[] { ("tat-ca", "Tất cả", 0), ("dang-xu-ly", "Đang xử lý", 1), ("van-chuyen", "Đang vận chuyển", 2), ("da-giao", "Đã giao", 3) };
+    var tabs = new[] { ("tat-ca", "Tất cả", 0), ("dang-xu-ly", "Đang xử lý", 1), ("van-chuyen", "Đang vận chuyển", 2), ("da-giao", "Đã giao", 3), ("da-huy", "Đã hủy", 4) };
 }
 <section class="ft-wrap pf">
     <aside class="pf-side">
@@ -99,12 +102,12 @@
         else
         {
             <div class="pf-card">
-                <div class="pf-ohead"><h2>Đơn mua</h2><a asp-controller="Home" asp-action="CuaHang">Tiếp tục mua sắm →</a></div>
+                <div class="pf-ohead"><h2>Đơn mua</h2></div>
                 <div class="pf-steps">
                     @foreach (var t in tabs)
                     {
                         <a class="@(Model.Tab == t.Item1 ? "on" : "")" asp-action="Index" asp-route-vai="kh" asp-route-muc="don-mua" asp-route-tab="@t.Item1">
-                            <span class="pf-step-ic"><span class="material-symbols-rounded" aria-hidden="true">@(t.Item3 switch { 0 => "list_alt", 1 => "package_2", 2 => "local_shipping", _ => "check_box" })</span></span>
+                            <span class="pf-step-ic"><span class="material-symbols-rounded" aria-hidden="true">@(t.Item3 switch { 0 => "list_alt", 1 => "package_2", 2 => "local_shipping", 4 => "cancel", _ => "check_box" })</span></span>
                             @if (Model.Dem[t.Item3] > 0) { <i>@Model.Dem[t.Item3]</i> }
                             @t.Item2
                         </a>
@@ -119,13 +122,17 @@
                         <div class="od-main">
                             <div class="od-code">Đơn @d.Don.MaDBH.Trim() <span class="od-date">· đặt lúc @d.Don.NgayDat.ToString("HH:mm dd/MM/yyyy")</span></div>
                             <div class="od-items">@(ten.Count == 0 ? "Không có sản phẩm" : ten[0] + (ten.Count > 1 ? " và " + (ten.Count - 1) + " sản phẩm khác" : ""))</div>
+                            @if (gd != 3)
+                            {
                             <div class="od-track">
                                 <span class="dot on">Đã đặt</span><span class="bar @(gd >= 1 ? "on" : "")"></span>
                                 <span class="dot @(gd >= 1 ? "on" : "")">Đã xử lý</span><span class="bar @(gd >= 2 ? "on" : "")"></span>
                                 <span class="dot @(gd >= 2 ? "on" : "")">Đã giao</span>
                             </div>
+                            }
                             <div class="od-eta">
-                                @if (gd == 0) { <text>Cửa hàng đang xử lý đơn của bạn</text> }
+                                @if (gd == 3) { <text>Bạn đã hủy đơn này lúc <b>@d.Don.NgayHuy!.Value.ToString("HH:mm dd/MM/yyyy")</b></text> }
+                                else if (gd == 0) { <text>Cửa hàng đang xử lý đơn của bạn</text> }
                                 else if (gd == 1) { <text>Đang vận chuyển · dự kiến giao ngày <b>@d.Don.NgayGiao!.Value.ToString("dd/MM/yyyy")</b></text> }
                                 else { <text>Đã giao ngày <b>@d.Don.NgayGiao!.Value.ToString("dd/MM/yyyy")</b></text> }
                             </div>

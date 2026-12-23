@@ -36,6 +36,14 @@
         <div class="ad-o">
             <label asp-for="DGB">Đơn giá bán <span class="bat" aria-hidden="true">*</span></label>
             <input asp-for="DGB" type="number" class="ad-in" required min="0" step="any" />
+            @{
+                var giaGoc = Context.Request.HasFormContentType && Context.Request.Form.ContainsKey("GiaGoc")
+                    ? Context.Request.Form["GiaGoc"].ToString()
+                    : Model.DGB.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+                decimal.TryParse(giaGoc, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var giaGocSo);
+            }
+            <input type="hidden" name="GiaGoc" value="@giaGoc" />
+            <div class="ad-gia-goc">Giá ban đầu: <b>@giaGocSo.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</b> · <button type="button" class="ad-gia-lai" onclick="document.querySelector('[name=DGB]').value = '@giaGoc'">Dùng lại giá này</button> <span>(để nguyên ô trên nếu không đổi giá)</span></div>
             <span asp-validation-for="DGB" class="ad-err"></span>
         </div>
     </div>
